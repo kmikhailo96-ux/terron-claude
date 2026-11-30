@@ -215,6 +215,31 @@ p{text-wrap:pretty}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .art .draw path,.art .draw circle,.art .draw rect,.art .draw line,.art .draw polyline{stroke-dasharray:1400;stroke-dashoffset:0;animation:draw 1.6s var(--ease-exp) both}
 @keyframes draw{from{stroke-dashoffset:1400}to{stroke-dashoffset:0}}
+/* Running machines: wheels and track belts move, the hull rides with a slight bob, arms and masts sway. Runs only while the drawing is in view and motion is allowed. */
+.art .draw .belt{stroke-dasharray:10 8;animation:none}
+.art .draw .grousers{stroke-dasharray:1 8;stroke-width:4;stroke-linecap:butt;animation:none}
+.art .draw .terrain{stroke-dasharray:1 14;stroke-width:3;stroke-linecap:butt;animation:none}
+.art .draw .hub{stroke-dasharray:3 4}
+@media (prefers-reduced-motion:no-preference){
+  .anim .spin{animation:spin linear infinite}
+  .anim .draw .belt{animation:belt .45s linear infinite}
+  .anim .draw .grousers{animation:grouser .225s linear infinite}
+  .anim .draw .terrain{animation:terrain .375s linear infinite}
+  .anim .hull{animation:bob 1.1s ease-in-out infinite alternate}
+  .anim .sway{animation:sway 2.4s ease-in-out infinite alternate}
+  .anim .hook{animation:hook 2.8s ease-in-out infinite alternate}
+  .anim .arm{animation:arm 3.2s ease-in-out infinite alternate}
+  .anim .pan{animation:pan 4s ease-in-out infinite alternate}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes belt{to{stroke-dashoffset:-18}}
+@keyframes grouser{to{stroke-dashoffset:9}}
+@keyframes terrain{to{stroke-dashoffset:15}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes hook{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes arm{from{transform:rotate(0)}to{transform:rotate(-6deg)}}
+@keyframes pan{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}
 .pname{font-family:var(--font-display);font-weight:900;font-style:italic;font-size:clamp(2rem,3.4vw,3rem);letter-spacing:.02em;line-height:1;margin:0}
 .specs{list-style:none;margin:var(--sp-07) 0 0;padding:0}
 .specs li{display:flex;justify-content:space-between;gap:var(--sp-05);padding:14px 0;border-bottom:1px solid var(--cds-border-subtle-01);font-size:.9375rem}
@@ -505,19 +530,23 @@ const driveLabel={uk:{track:"Гусеничне","4×4":"Колісне 4×4","6
 function unitLoc(v){ if(lang!=="uk")return v; return v.replace(/\bkg\b/g,"кг").replace(/\bkm\/h\b/g,"км/год").replace(/\bkm\b/g,"км").replace(/(\d) h\b/g,"$1 год").replace("stretcher","ноші").replace("(arm)","(маніпулятор)"); }
 
 /* ---------------- Blueprint robot drawings (side view, viewBox 400x220) ---------------- */
-function wheel(cx,cy,r){return `<circle cx="${cx}" cy="${cy}" r="${r}"/><circle cx="${cx}" cy="${cy}" r="${r*.62}"/><circle cx="${cx}" cy="${cy}" r="${r*.18}"/>`+[0,60,120].map(a=>{const x=Math.cos(a*Math.PI/180)*r*.62,y=Math.sin(a*Math.PI/180)*r*.62;return `<line x1="${cx-x}" y1="${cy-y}" x2="${cx+x}" y2="${cy+y}" opacity=".5"/>`}).join("");}
-function track(x1,x2,yTop,yBot,n){const h=yBot-yTop,r=h/2;let s=`<rect x="${x1}" y="${yTop}" width="${x2-x1}" height="${h}" rx="${r}"/><rect x="${x1+5}" y="${yTop+5}" width="${x2-x1-10}" height="${h-10}" rx="${r-5}" opacity=".5"/>`;
- const step=(x2-x1-2*r)/(n-1);for(let i=0;i<n;i++){const cx=x1+r+i*step,rr=(i===0||i===n-1)?r-8:r*.42;s+=`<circle cx="${cx}" cy="${yTop+r+(i===0||i===n-1?0:r*.25)}" r="${rr}"/>`;}
- for(let x=x1+r;x<x2-r;x+=9){s+=`<line x1="${x}" y1="${yBot}" x2="${x}" y2="${yBot-4}" opacity=".6"/>`;}return s;}
+function wheel(cx,cy,r){return `<g class="spin" style="transform-origin:${cx}px ${cy}px;animation-duration:${(2*Math.PI*r/40).toFixed(2)}s"><circle cx="${cx}" cy="${cy}" r="${r}"/><circle cx="${cx}" cy="${cy}" r="${r*.62}"/><circle cx="${cx}" cy="${cy}" r="${r*.18}"/>`+[0,60,120].map(a=>{const x=Math.cos(a*Math.PI/180)*r*.62,y=Math.sin(a*Math.PI/180)*r*.62;return `<line x1="${cx-x}" y1="${cy-y}" x2="${cx+x}" y2="${cy+y}" opacity=".5"/>`}).join("")+`</g>`;}
+/* Running gear moves (wheels spin, belt and grousers travel); the hull rides on top with a slight bob. Motion runs only while .anim is set on the drawing (in view, motion allowed). */
+function track(x1,x2,yTop,yBot,n){const h=yBot-yTop,r=h/2;let s=`<rect x="${x1}" y="${yTop}" width="${x2-x1}" height="${h}" rx="${r}"/><rect class="belt" x="${x1+5}" y="${yTop+5}" width="${x2-x1-10}" height="${h-10}" rx="${r-5}" opacity=".5"/>`;
+ const step=(x2-x1-2*r)/(n-1);for(let i=0;i<n;i++){const end=(i===0||i===n-1),cx=x1+r+i*step,cy=yTop+r+(end?0:r*.25),rr=end?r-8:r*.42;
+  s+=`<g class="spin" style="transform-origin:${cx}px ${cy}px;animation-duration:${(2*Math.PI*rr/40).toFixed(2)}s"><circle cx="${cx}" cy="${cy}" r="${rr}"/>${end?`<circle class="hub" cx="${cx}" cy="${cy}" r="${rr*.55}" opacity=".45"/>`:`<line x1="${cx}" y1="${cy-rr*.55}" x2="${cx}" y2="${cy-rr*.2}" opacity=".45"/>`}</g>`;}
+ s+=`<line class="grousers" x1="${x1+r}" y1="${yBot-2}" x2="${x2-r}" y2="${yBot-2}" opacity=".6"/>`;return s;}
+function swing(cls,ox,oy,inner){return `<g class="${cls}" style="transform-origin:${ox}px ${oy}px">${inner}</g>`;}
 function robotSVG(t){
- let g="";
- if(t==="wheel4"){g=`<path d="M70 120 L88 92 H300 L326 120 V146 H70 Z"/><path d="M96 92 V70 H284 V92" /><line x1="96" y1="80" x2="284" y2="80" opacity=".5"/>`+[120,150,180,210,240,270].map(x=>`<line x1="${x}" y1="70" x2="${x}" y2="92" opacity=".5"/>`).join("")+`<rect x="292" y="52" width="14" height="40"/><line x1="299" y1="52" x2="299" y2="30"/><circle cx="299" cy="28" r="3"/><line x1="70" y1="132" x2="326" y2="132" opacity=".5"/>`+wheel(118,158,30)+wheel(282,158,30);}
- if(t==="track"){g=`<path d="M60 128 L78 96 H322 L342 128 Z"/><rect x="88" y="66" width="226" height="30"/>`+[120,160,200,240,280].map(x=>`<line x1="${x}" y1="66" x2="${x}" y2="96" opacity=".5"/>`).join("")+`<rect x="314" y="40" width="10" height="56"/><rect x="306" y="30" width="26" height="12"/>`+track(52,348,128,190,6);}
- if(t==="evac"){g=`<path d="M60 128 L78 104 H322 L342 128 Z"/><path d="M84 104 V54 H318 V104" /><path d="M84 54 L100 40 H302 L318 54" opacity=".8"/><rect x="96" y="70" width="210" height="10" rx="5"/><rect x="96" y="88" width="210" height="10" rx="5"/><line x1="96" y1="84" x2="306" y2="84" opacity=".35"/>`+[110,290].map(x=>`<line x1="${x}" y1="80" x2="${x}" y2="104" opacity=".6"/>`).join("")+`<path d="M330 104 L346 64 h10" /><rect x="352" y="58" width="12" height="10"/>`+track(52,348,128,188,6);}
- if(t==="heavy"){g=`<path d="M30 124 L46 92 H350 L372 124 Z"/><rect x="54" y="62" width="200" height="30"/>`+[84,114,144,174,204,234].map(x=>`<line x1="${x}" y1="62" x2="${x}" y2="92" opacity=".5"/>`).join("")+`<rect x="276" y="70" width="30" height="22"/><path d="M291 70 L330 22 L380 40" stroke-width="5" opacity=".9"/><path d="M291 70 L330 22 L380 40" stroke="var(--cds-background)" stroke-width="2.4"/><line x1="380" y1="40" x2="380" y2="72"/><path d="M372 72 h16 l-4 10 h-8 z"/>`+track(22,378,124,194,8);}
- if(t==="rescue"){g=`<path d="M52 118 L72 90 H316 L340 118 V140 H52 Z"/><rect x="86" y="62" width="120" height="28"/><rect x="226" y="40" width="8" height="50"/><rect x="216" y="28" width="28" height="14"/><circle cx="230" cy="35" r="4"/><path d="M290 90 L320 50 L366 62 L372 98" stroke-width="5" opacity=".9"/><path d="M290 90 L320 50 L366 62 L372 98" stroke="var(--cds-background)" stroke-width="2.4"/><path d="M364 98 l8 16 l8 -16" /><line x1="52" y1="128" x2="340" y2="128" opacity=".5"/>`+wheel(96,154,26)+wheel(186,154,26)+wheel(276,154,26);}
- const ground=`<line x1="0" y1="${t==="wheel4"?188:t==="rescue"?180:t==="heavy"?194:t==="evac"?188:190}" x2="400" y2="${t==="wheel4"?188:t==="rescue"?180:t==="heavy"?194:t==="evac"?188:190}" stroke-dasharray="2 6" opacity=".5"/>`;
- return `<svg viewBox="0 0 400 220" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="draw" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${g}${ground}</g></svg>`;
+ let hull="",gear="";
+ if(t==="wheel4"){hull=`<path d="M70 120 L88 92 H300 L326 120 V146 H70 Z"/><path d="M96 92 V70 H284 V92" /><line x1="96" y1="80" x2="284" y2="80" opacity=".5"/>`+[120,150,180,210,240,270].map(x=>`<line x1="${x}" y1="70" x2="${x}" y2="92" opacity=".5"/>`).join("")+`<rect x="292" y="52" width="14" height="40"/>`+swing("sway",299,52,`<line x1="299" y1="52" x2="299" y2="30"/><circle cx="299" cy="28" r="3"/>`)+`<line x1="70" y1="132" x2="326" y2="132" opacity=".5"/>`;gear=wheel(118,158,30)+wheel(282,158,30);}
+ if(t==="track"){hull=`<path d="M60 128 L78 96 H322 L342 128 Z"/><rect x="88" y="66" width="226" height="30"/>`+[120,160,200,240,280].map(x=>`<line x1="${x}" y1="66" x2="${x}" y2="96" opacity=".5"/>`).join("")+`<rect x="314" y="40" width="10" height="56"/>`+swing("pan",319,36,`<rect x="306" y="30" width="26" height="12"/>`);gear=track(52,348,128,190,6);}
+ if(t==="evac"){hull=`<path d="M60 128 L78 104 H322 L342 128 Z"/><path d="M84 104 V54 H318 V104" /><path d="M84 54 L100 40 H302 L318 54" opacity=".8"/><rect x="96" y="70" width="210" height="10" rx="5"/><rect x="96" y="88" width="210" height="10" rx="5"/><line x1="96" y1="84" x2="306" y2="84" opacity=".35"/>`+[110,290].map(x=>`<line x1="${x}" y1="80" x2="${x}" y2="104" opacity=".6"/>`).join("")+swing("sway",330,104,`<path d="M330 104 L346 64 h10" /><rect x="352" y="58" width="12" height="10"/>`);gear=track(52,348,128,188,6);}
+ if(t==="heavy"){hull=`<path d="M30 124 L46 92 H350 L372 124 Z"/><rect x="54" y="62" width="200" height="30"/>`+[84,114,144,174,204,234].map(x=>`<line x1="${x}" y1="62" x2="${x}" y2="92" opacity=".5"/>`).join("")+`<rect x="276" y="70" width="30" height="22"/><path d="M291 70 L330 22 L380 40" stroke-width="5" opacity=".9"/><path d="M291 70 L330 22 L380 40" stroke="var(--cds-background)" stroke-width="2.4"/>`+swing("hook",380,40,`<line x1="380" y1="40" x2="380" y2="72"/><path d="M372 72 h16 l-4 10 h-8 z"/>`);gear=track(22,378,124,194,8);}
+ if(t==="rescue"){hull=`<path d="M52 118 L72 90 H316 L340 118 V140 H52 Z"/><rect x="86" y="62" width="120" height="28"/><rect x="226" y="40" width="8" height="50"/>`+swing("pan",230,35,`<rect x="216" y="28" width="28" height="14"/><circle cx="230" cy="35" r="4"/>`)+swing("arm",290,90,`<path d="M290 90 L320 50 L366 62 L372 98" stroke-width="5" opacity=".9"/><path d="M290 90 L320 50 L366 62 L372 98" stroke="var(--cds-background)" stroke-width="2.4"/><path d="M364 98 l8 16 l8 -16" />`)+`<line x1="52" y1="128" x2="340" y2="128" opacity=".5"/>`;gear=wheel(96,154,26)+wheel(186,154,26)+wheel(276,154,26);}
+ const gy=t==="wheel4"?188:t==="rescue"?180:t==="heavy"?194:t==="evac"?188:190;
+ const ground=`<line x1="0" y1="${gy}" x2="400" y2="${gy}" stroke-dasharray="2 6" opacity=".5"/><line class="terrain" x1="0" y1="${gy+7}" x2="400" y2="${gy+7}" opacity=".3"/>`;
+ return `<svg viewBox="0 0 400 220" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="draw" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><g class="hull">${hull}</g>${gear}${ground}</g></svg>`;
 }
 // callout positions (% of schematic box) per type
 const CALL={wheel4:[[16,30,"l"],[62,26,"r"],[64,74,"r"]],track:[[14,28,"l"],[18,78,"l"],[66,20,"r"]],evac:[[14,30,"l"],[16,78,"l"],[66,16,"r"]],heavy:[[62,14,"r"],[10,30,"l"],[12,80,"l"]],rescue:[[66,22,"r"],[40,10,"r"],[10,76,"l"]]};
@@ -661,7 +690,7 @@ window.addEventListener("resize",()=>loops.forEach(l=>l.size()));
 
 /* ---------------- Behaviours ---------------- */
 function bindExplorer(){const ex=$("#explorer");if(!ex)return;let cur=P[0].id;ex.innerHTML=explorerBody(cur);ex.setAttribute("role","tabpanel");
- const tabs=$$('[role="tab"]');const sel=b=>{cur=b.dataset.p;tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;});ex.setAttribute("aria-labelledby",b.id);ex.innerHTML=explorerBody(cur);};
+ const tabs=$$('[role="tab"]');const sel=b=>{cur=b.dataset.p;tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;});ex.setAttribute("aria-labelledby",b.id);ex.innerHTML=explorerBody(cur);bindMotion();};
  tabs.forEach((b,i)=>{b.id="tab-"+b.dataset.p;b.setAttribute("aria-controls","explorer");b.tabIndex=i===0?0:-1;b.addEventListener("click",()=>sel(b));
   b.addEventListener("keydown",e=>{const k=e.key;let j=-1;if(k==="ArrowRight")j=(i+1)%tabs.length;else if(k==="ArrowLeft")j=(i-1+tabs.length)%tabs.length;else if(k==="Home")j=0;else if(k==="End")j=tabs.length-1;if(j<0)return;e.preventDefault();tabs[j].focus();sel(tabs[j]);});});
  ex.setAttribute("aria-labelledby",tabs[0].id);}
@@ -673,6 +702,8 @@ function bindExpand(){const sec=$("#expand");if(!sec)return;const fr=$("#xframe"
   const g=Math.min(1,p/.35);const bx=window.innerWidth<672?6:22,by=window.innerWidth<672?22:18;const ix=(1-g)*bx,iy=(1-g)*by;fr.style.clipPath=`inset(${iy}% ${ix}% ${iy}% ${ix}%)`;
   const idx=Math.min(data.length-1,Math.floor(Math.max(0,p-.05)/.95*data.length));if(idx!==last){last=idx;big.textContent=data[idx][0];cap.textContent=data[idx][1];ticks.forEach((t,i)=>t.classList.toggle("on",i<=idx));}}
  window.addEventListener("scroll",on,{passive:true});on();}
+const motionIO=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("anim",e.isIntersecting)),{rootMargin:"80px"}):null;
+function bindMotion(){if(reduce)return;$$(".pcard .art,.schem .art,.nitem .thumb").forEach(a=>{if(a.dataset.mo)return;a.dataset.mo="1";motionIO?motionIO.observe(a):a.classList.add("anim");});}
 function bindCounters(){if(reduce||!("IntersectionObserver" in window))return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const raw=e.target.dataset.count;const m=raw.match(/[\d\s,]+/);if(!m)return;const target=parseInt(m[0].replace(/[\s,]/g,""),10);const pre=raw.slice(0,m.index),post=raw.slice(m.index+m[0].length);const fmt=n=>raw.includes(",")?n.toLocaleString("en-US"):(target>=1000?n.toLocaleString("uk-UA").replace(/ /g," "):String(n));const st=performance.now(),D=1400;
  (function tick(now){const k=Math.min(1,(now-st)/D),v=Math.round(target*(1-Math.pow(1-k,3)));e.target.textContent=pre+(target===2022?String(Math.round(2000+22*(1-Math.pow(1-k,3)))):fmt(v))+post;if(k<1)requestAnimationFrame(tick);else e.target.textContent=raw;})(st);}),{threshold:.5});$$("[data-count]").forEach(el=>io.observe(el));}
 
@@ -697,7 +728,7 @@ function render(scroll){const r=current();const app=$("#app");
  app.innerHTML=r.startsWith("product-")?productPage(r.slice(8)):pages[r]();
  renderChrome(r);
  terrain($("#terrain"));heroVideo();terrain($("#xcanvas"),{lines:60,amp:.3,speed:.06,alpha:.8});$$(".ph-canvas").forEach(c=>terrain(c,{lines:28,amp:.18,scan:false,alpha:.6}));
- bindExplorer();bindForm();bindExpand();bindCounters();
+ bindExplorer();bindForm();bindExpand();bindCounters();bindMotion();
  const t={home:"Terron Robotics",products:L().nav.products,technology:L().nav.technology,about:L().nav.about,news:L().nav.news,careers:L().nav.careers,contact:L().nav.contact};
  document.title=(r.startsWith("product-")?r.slice(8).toUpperCase():t[r])+(r==="home"?"":" · Terron Robotics");
  if(scroll)window.scrollTo(0,0);closeMenu();}
