@@ -1,0 +1,22 @@
+# Dependencies & builds
+node_modules/
+dist/
+build/
+.cache/
+.vercel/
+.netlify/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

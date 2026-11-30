@@ -1,0 +1,673 @@
+<title>Terron Robotics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;500;600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: wide dark canvas, 16-col Carbon-style grid, huge squared display type, red used only for signal (CTA, callouts, scan line). */
+:root{
+  color-scheme: dark;
+  /* Carbon g100 theme tokens (names kept from Carbon) */
+  --cds-background:#0f0f10;
+  --cds-layer-01:#1a1a1b;
+  --cds-layer-02:#262627;
+  --cds-layer-03:#333334;
+  --cds-border-subtle-01:#2b2b2c;
+  --cds-border-strong-01:#5a5a5b;
+  --cds-text-primary:#f4f4f4;
+  --cds-text-secondary:#b4b4b6;
+  --cds-text-helper:#8a8a8d;
+  --cds-text-on-color:#ffffff;
+  --cds-focus:#ffffff;
+  /* Brand accent: Carbon red family */
+  --brand-red:#da1e28;        /* red-60, fills (white text passes AA) */
+  --brand-red-hover:#b81922;
+  --brand-red-text:#ff5a62;   /* red-40ish, text/lines on dark */
+  --brand-paper:#e9e8e3;      /* light band for "built" sections */
+  --brand-ink:#121212;
+  /* Type roles */
+  --font-display:"Tektur","Eurostile","Bank Gothic","Arial Narrow",sans-serif; /* stand-in for TT Octosquares */
+  --font-body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  /* Carbon spacing scale */
+  --sp-01:2px;--sp-02:4px;--sp-03:8px;--sp-04:12px;--sp-05:16px;--sp-06:24px;--sp-07:32px;--sp-08:40px;--sp-09:48px;--sp-10:64px;--sp-11:80px;--sp-12:96px;--sp-13:160px;
+  /* Expressive type scale (Carbon expressive headings, fluid) */
+  --fs-display:clamp(2.75rem,8.2vw,8.5rem);
+  --fs-h1:clamp(2.25rem,5.4vw,5rem);
+  --fs-h2:clamp(1.75rem,3.6vw,3.25rem);
+  --fs-h3:clamp(1.25rem,1.8vw,1.75rem);
+  --fs-body-lg:1.25rem;
+  --fs-body:1rem;
+  --fs-label:.75rem;
+  --ease:cubic-bezier(.2,0,.38,.9); /* Carbon productive */
+  --ease-exp:cubic-bezier(.4,.14,.3,1); /* Carbon expressive */
+  --maxw:1584px; /* Carbon max breakpoint */
+  --gutter:max(16px, env(safe-area-inset-left,0px));
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--cds-background);color:var(--cds-text-primary);font-family:var(--font-body);font-size:var(--fs-body);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--cds-background)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cds-focus);outline-offset:2px}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:672px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
+.display{font-family:var(--font-display);font-weight:800;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;text-wrap:balance}
+.h1{font-family:var(--font-display);font-weight:700;font-size:var(--fs-h1);line-height:.98;text-transform:uppercase;text-wrap:balance;margin:0}
+.h2{font-family:var(--font-display);font-weight:700;font-size:var(--fs-h2);line-height:1.02;text-transform:uppercase;text-wrap:balance;margin:0}
+.h3{font-family:var(--font-display);font-weight:600;font-size:var(--fs-h3);line-height:1.1;text-transform:uppercase;margin:0}
+.label{font-family:var(--font-mono);font-size:var(--fs-label);letter-spacing:.08em;text-transform:uppercase;color:var(--cds-text-secondary)}
+.lead{font-size:var(--fs-body-lg);line-height:1.5;color:var(--cds-text-secondary);max-width:38ch;margin:0}
+.muted{color:var(--cds-text-secondary)}
+.red{color:var(--brand-red-text)}
+.ph{display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border:1px dashed var(--cds-border-strong-01);color:var(--cds-text-helper);vertical-align:middle;white-space:nowrap}
+
+/* ---------- Buttons (Carbon button anatomy, squared) ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:var(--sp-07);min-height:48px;padding:0 var(--sp-05) 0 var(--sp-05);border:0;cursor:pointer;text-decoration:none;font-weight:500;font-size:.9375rem;transition:background .15s var(--ease),color .15s var(--ease)}
+.btn svg{width:16px;height:16px;flex:none;transition:transform .2s var(--ease)}
+.btn:hover svg{transform:translateX(4px)}
+.btn-primary{background:var(--brand-red);color:var(--cds-text-on-color)}
+.btn-primary:hover{background:var(--brand-red-hover)}
+.btn-ghost{background:transparent;color:var(--cds-text-primary);box-shadow:inset 0 0 0 1px var(--cds-border-strong-01)}
+.btn-ghost:hover{background:var(--cds-layer-02)}
+.btn-row{display:flex;flex-wrap:wrap;gap:var(--sp-03)}
+/* corner brackets (from refs) */
+.brackets{position:relative}
+.brackets::before,.brackets::after{content:"";position:absolute;width:12px;height:12px;border:1px solid currentColor;pointer-events:none;opacity:.7}
+.brackets::before{top:-6px;left:-6px;border-right:0;border-bottom:0}
+.brackets::after{bottom:-6px;right:-6px;border-left:0;border-top:0}
+
+/* ---------- Header ---------- */
+.hdr{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50;padding-top:var(--sp-04)}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-05)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:30px;height:30px}
+.logo b{font-family:var(--font-display);font-weight:800;letter-spacing:.14em;font-size:1.05rem}
+.logo small{display:block;font-family:var(--font-mono);font-size:9px;letter-spacing:.3em;color:var(--cds-text-secondary);margin-top:-2px}
+.nav{display:flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--cds-background) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--cds-border-subtle-01);padding:4px}
+.nav a{padding:10px 14px;font-size:.875rem;text-decoration:none;color:var(--cds-text-secondary);transition:color .15s,background .15s}
+.nav a:hover{color:var(--cds-text-primary);background:var(--cds-layer-02)}
+.nav a[aria-current="page"]{color:var(--cds-text-primary);background:var(--cds-layer-03)}
+.hdr-right{display:flex;align-items:center;gap:var(--sp-03)}
+.lang{display:flex;border:1px solid var(--cds-border-subtle-01);background:color-mix(in srgb,var(--cds-background) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lang button{background:none;border:0;padding:10px 12px;font-family:var(--font-mono);font-size:.75rem;letter-spacing:.08em;cursor:pointer;color:var(--cds-text-helper)}
+.lang button[aria-pressed="true"]{color:var(--cds-text-primary);background:var(--cds-layer-03)}
+.burger{display:none;background:var(--cds-layer-02);border:0;width:44px;height:44px;cursor:pointer}
+.burger span{display:block;width:18px;height:1.5px;background:var(--cds-text-primary);margin:4px auto}
+.mnav{position:fixed;inset:0;z-index:49;background:var(--cds-background);padding-top:calc(env(safe-area-inset-top,0px) + 96px);display:flex;flex-direction:column}
+.mnav a{font-family:var(--font-display);font-size:2rem;font-weight:700;text-transform:uppercase;text-decoration:none;padding:12px 0;border-bottom:1px solid var(--cds-border-subtle-01)}
+@media (max-width:1055px){.nav{display:none}.burger{display:block}}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;padding-block:140px var(--sp-10)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Background video (TENCORE-style): cover-fit YouTube, muted, looped, no controls */
+.hero-video{position:absolute;inset:0;overflow:hidden;z-index:0;opacity:0;transition:opacity 1.2s var(--ease-exp);container-type:size;background:#0b0b0c}
+.hero-video.on{opacity:1}
+.hero-video iframe{position:absolute;top:50%;left:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%) scale(1.06);border:0;pointer-events:none}
+.hero-video video{filter:grayscale(.1) brightness(.93) contrast(1.02)}
+/* Darkening: overall dim + heavier at the bottom and left, where the headline and buttons sit */
+.hero-video::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(12,12,13,.11) 0%,rgba(12,12,13,.07) 35%,rgba(12,12,13,.14) 72%,rgba(15,15,16,.3) 100%),
+  linear-gradient(90deg,rgba(12,12,13,.11) 0%,rgba(12,12,13,.03) 60%,rgba(12,12,13,0) 100%)}
+/* keep the headline legible on a bright frame without dimming the video */
+.hero h1,.hero .lead,.hero .label,.telemetry{text-shadow:0 1px 18px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.35)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,15,16,.12) 0%,rgba(15,15,16,0) 30%,rgba(15,15,16,0) 70%,rgba(15,15,16,.35) 100%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;width:100%}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-07)}
+.hero h1{font-size:var(--fs-display);margin:var(--sp-05) 0 0}
+.hero-foot{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-06);align-items:end}
+@media (min-width:1056px){.hero-foot{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto}}
+.telemetry{font-family:var(--font-mono);font-size:11px;line-height:1.7;color:var(--cds-text-helper);letter-spacing:.06em}
+.telemetry b{color:var(--cds-text-primary);font-weight:500}
+.dot{display:inline-block;width:6px;height:6px;background:var(--brand-red-text);margin-right:6px;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.crosshair{position:absolute;z-index:1;pointer-events:none;inset:0}
+.crosshair::before{content:"";position:absolute;left:32%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.08)}
+.crosshair::after{content:"";position:absolute;top:46%;left:0;right:0;height:1px;background:rgba(255,255,255,.08)}
+
+/* ---------- Sections ---------- */
+.sec{padding-block:var(--sp-12)}
+@media (min-width:1056px){.sec{padding-block:var(--sp-13)}}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-06);margin-bottom:var(--sp-10)}
+@media (min-width:1056px){.sec-head{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}}
+.rule{border-top:1px solid var(--cds-border-subtle-01)}
+.idx{display:flex;justify-content:space-between;gap:var(--sp-05);padding-top:var(--sp-04);margin-bottom:var(--sp-09)}
+
+/* Manifesto */
+.manifesto{font-family:var(--font-display);font-weight:600;font-size:clamp(1.6rem,3.6vw,3.4rem);line-height:1.08;text-transform:uppercase;max-width:22ch;text-wrap:balance;margin:0}
+.manifesto em{font-style:normal;color:var(--cds-text-helper)}
+
+/* Expanding frame with counters */
+.expand{position:relative;height:260vh}
+.expand-stick{position:sticky;top:0;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.expand-frame{position:absolute;inset:0;clip-path:inset(18% 22% 18% 22%);transition:clip-path .05s linear;background:#09090a}
+.expand-frame canvas{width:100%;height:100%;display:block}
+.expand-frame::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.1),rgba(0,0,0,.65))}
+.expand-num{position:relative;z-index:2;text-align:center;pointer-events:none;padding-inline:16px}
+.expand-num .big{font-family:var(--font-display);font-weight:800;font-size:clamp(4rem,16vw,15rem);line-height:.85;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.expand-num .cap{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin-top:var(--sp-05);color:var(--cds-text-secondary)}
+.expand-ticks{position:absolute;z-index:2;bottom:var(--sp-08);left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.expand-ticks i{width:28px;height:2px;background:var(--cds-border-strong-01);transition:background .3s}
+.expand-ticks i.on{background:var(--brand-red-text)}
+
+/* Product cards (TENCORE-style) */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:var(--sp-03)}
+.pcard{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:3/4.3;max-width:100%;background:radial-gradient(120% 70% at 50% 62%,#232325 0%,#121213 60%,#0b0b0c 100%);text-decoration:none;overflow:hidden;padding:var(--sp-05);border:1px solid var(--cds-border-subtle-01);transition:border-color .25s var(--ease)}
+.pcard:hover{border-color:var(--cds-border-strong-01)}
+.pcard .tag{align-self:flex-start;background:var(--cds-text-primary);color:var(--brand-ink);font-size:.75rem;font-weight:500;padding:4px 8px}
+.pcard .art{position:absolute;left:4%;right:4%;top:22%;color:#d9d9db;transition:transform .6s var(--ease-exp)}
+.pcard:hover .art{transform:scale(1.05) translateY(-2%)}
+.pcard .meta{position:relative}
+.pcard .nm{font-family:var(--font-display);font-weight:900;font-size:clamp(1.6rem,2.4vw,2.2rem);letter-spacing:.02em;font-style:italic;line-height:1}
+.pcard .ds{font-size:.875rem;color:var(--cds-text-secondary);margin-top:var(--sp-03);max-width:24ch}
+.pcard .go{position:absolute;right:0;bottom:2px;width:32px;height:32px;display:grid;place-items:center;background:var(--cds-layer-03);transition:background .2s}
+.pcard:hover .go{background:var(--brand-red)}
+.pcard .go svg{width:14px;height:14px}
+
+/* Spec explorer */
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-03);margin-bottom:var(--sp-03);overflow-x:auto}
+.tabs button{background:var(--cds-layer-01);border:0;padding:16px 8px;cursor:pointer;font-family:var(--font-display);font-weight:600;letter-spacing:.06em;color:var(--cds-text-secondary);border-bottom:2px solid transparent;min-width:96px}
+.tabs button[aria-selected="true"]{background:var(--cds-layer-02);color:var(--cds-text-primary);border-bottom-color:var(--brand-red-text)}
+.explorer{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-07)}
+@media (min-width:1056px){.explorer{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.schem{position:relative;background:var(--cds-layer-01);aspect-ratio:16/11;max-width:100%;overflow:hidden;background-image:linear-gradient(var(--cds-border-subtle-01) 1px,transparent 1px),linear-gradient(90deg,var(--cds-border-subtle-01) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
+.schem .art{position:absolute;inset:14% 8% 12%;color:#e8e8ea}
+.schem .tag{position:absolute;top:12px;left:12px;background:var(--cds-text-primary);color:var(--brand-ink);font-size:.8rem;font-weight:500;padding:4px 8px;z-index:2}
+.schem .corner{position:absolute;width:14px;height:14px;border:1px solid var(--cds-text-secondary)}
+.schem .c1{top:12px;right:12px;border-left:0;border-bottom:0}.schem .c2{bottom:12px;left:12px;border-right:0;border-top:0}.schem .c3{bottom:12px;right:12px;border-left:0;border-top:0}
+.schem .scale{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:11px;color:var(--cds-text-helper);letter-spacing:.08em}
+.callout{position:absolute;z-index:2;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--brand-red);color:#fff;padding:3px 7px;white-space:nowrap;animation:pop .5s var(--ease-exp) both}
+.callout::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;border:1px solid var(--brand-red-text);background:var(--cds-background)}
+.callout.l::after{right:-14px;top:50%;transform:translateY(-50%)}
+.callout.r::after{left:-14px;top:50%;transform:translateY(-50%)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.art .draw path,.art .draw circle,.art .draw rect,.art .draw line,.art .draw polyline{stroke-dasharray:1400;stroke-dashoffset:0;animation:draw 1.6s var(--ease-exp) both}
+@keyframes draw{from{stroke-dashoffset:1400}to{stroke-dashoffset:0}}
+.pname{font-family:var(--font-display);font-weight:900;font-style:italic;font-size:clamp(2rem,3.4vw,3rem);letter-spacing:.02em;line-height:1;margin:0}
+.specs{list-style:none;margin:var(--sp-07) 0 0;padding:0}
+.specs li{display:flex;justify-content:space-between;gap:var(--sp-05);padding:14px 0;border-bottom:1px solid var(--cds-border-subtle-01);font-size:.9375rem}
+.specs li span:first-child{color:var(--cds-text-secondary)}
+.specs li span:last-child{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right}
+
+/* Applications */
+.apps{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--cds-border-subtle-01)}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-04);padding-block:var(--sp-07);border-bottom:1px solid var(--cds-border-subtle-01);transition:background .25s var(--ease)}
+@media (min-width:1056px){.app{grid-template-columns:120px minmax(0,1.3fr) minmax(0,1fr) 180px;align-items:baseline;padding-inline:var(--sp-05)}.app:hover{background:var(--cds-layer-01)}}
+.app .h3{font-size:clamp(1.5rem,2.6vw,2.5rem)}
+.app .models{font-family:var(--font-mono);font-size:.8rem;color:var(--brand-red-text);letter-spacing:.06em}
+
+/* Advantages grid */
+.adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1px;background:var(--cds-border-subtle-01);border:1px solid var(--cds-border-subtle-01)}
+.adv div{background:var(--cds-background);padding:var(--sp-07) var(--sp-06);min-height:200px;display:flex;flex-direction:column;justify-content:space-between;gap:var(--sp-07)}
+.adv svg{width:32px;height:32px;color:var(--brand-red-text)}
+.adv h4{font-family:var(--font-display);font-weight:600;font-size:1.15rem;text-transform:uppercase;margin:0 0 6px;line-height:1.15}
+.adv p{margin:0;font-size:.875rem;color:var(--cds-text-secondary)}
+
+/* Paper band (light, "built" sections) */
+.paper{background:var(--brand-paper);color:var(--brand-ink)}
+.paper .label,.paper .muted,.paper .lead{color:#55555a}
+.paper .rule{border-color:#cfcec8}
+.paper .btn-ghost{color:var(--brand-ink);box-shadow:inset 0 0 0 1px #9b9a95}
+.paper .btn-ghost:hover{background:#dcdbd5}
+.facility{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-03)}
+@media (min-width:672px){.facility{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1056px){.facility{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fac{background:#f6f5f1;padding:var(--sp-06);display:flex;flex-direction:column;gap:var(--sp-09);border:1px solid #d7d6d0}
+.fac .n{font-family:var(--font-display);font-weight:800;font-size:3rem;line-height:1}
+.fac h4{font-family:var(--font-display);font-weight:600;text-transform:uppercase;font-size:1.1rem;margin:0 0 6px}
+.fac p{margin:0;font-size:.875rem;color:#55555a}
+
+/* Stats strip */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--cds-border-subtle-01)}
+@media (min-width:1056px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stats div{background:var(--cds-background);padding:var(--sp-07) var(--sp-05)}
+.stats b{display:block;font-family:var(--font-display);font-weight:800;font-size:clamp(2.5rem,5vw,4.5rem);line-height:1;font-variant-numeric:tabular-nums}
+.stats span{font-size:.875rem;color:var(--cds-text-secondary)}
+
+/* News */
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--sp-07)}
+.nitem{display:flex;flex-direction:column;gap:var(--sp-04);text-decoration:none}
+.nitem .thumb{aspect-ratio:16/10;max-width:100%;background:var(--cds-layer-01);position:relative;overflow:hidden;color:#cfcfd1}
+.nitem .thumb svg{position:absolute;inset:12% 10%;width:80%;height:76%;transition:transform .6s var(--ease-exp)}
+.nitem:hover .thumb svg{transform:scale(1.06)}
+.nitem h3{font-family:var(--font-display);font-weight:600;font-size:1.3rem;line-height:1.15;text-transform:uppercase;margin:0;text-wrap:balance}
+.nitem p{margin:0;color:var(--cds-text-secondary);font-size:.9375rem}
+
+/* Red band */
+.redband{background:var(--brand-red);color:#fff}
+.redband .label{color:rgba(255,255,255,.78)}
+.redband .btn-ghost{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.redband .btn-ghost:hover{background:rgba(0,0,0,.15)}
+.redband .btn-inv{background:#0f0f10;color:#fff}
+.redband .btn-inv:hover{background:#262627}
+
+/* Jobs */
+.jobs{border-top:1px solid var(--cds-border-subtle-01)}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-05);align-items:center;padding:var(--sp-06) 0;border-bottom:1px solid var(--cds-border-subtle-01);text-decoration:none}
+.job h3{font-family:var(--font-display);font-weight:600;font-size:1.35rem;text-transform:uppercase;margin:0}
+.job .label{margin-top:4px}
+.job .go{width:40px;height:40px;display:grid;place-items:center;background:var(--cds-layer-02);transition:background .2s}
+.job:hover .go{background:var(--brand-red)}
+.job .go svg{width:16px;height:16px}
+
+/* Form (Carbon text input anatomy: filled field, bottom border) */
+.form{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-06)}
+@media (min-width:672px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}.form .full{grid-column:1/-1}}
+.field label{display:block;font-size:.75rem;color:var(--cds-text-secondary);margin-bottom:var(--sp-03);letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;background:var(--cds-layer-01);border:0;border-bottom:1px solid var(--cds-border-strong-01);color:var(--cds-text-primary);font:inherit;font-size:.9375rem;padding:13px 16px;border-radius:0;outline:0}
+.field textarea{min-height:140px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--cds-focus);outline-offset:-2px}
+.field .err{display:none;font-size:.75rem;color:var(--brand-red-text);margin-top:6px}
+.field.invalid input,.field.invalid select{outline:2px solid var(--brand-red-text);outline-offset:-2px}
+.field.invalid .err{display:block}
+.notice{display:flex;gap:var(--sp-04);align-items:flex-start;background:var(--cds-layer-01);border-left:3px solid #42be65;padding:var(--sp-05)}
+.notice b{display:block;margin-bottom:2px}
+
+/* Page header for inner pages */
+.phead{padding-block:180px var(--sp-10);border-bottom:1px solid var(--cds-border-subtle-01);position:relative;overflow:hidden}
+.phead h1{font-size:var(--fs-h1)}
+.crumbs{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.08em;color:var(--cds-text-helper);margin-bottom:var(--sp-06);text-transform:uppercase}
+.crumbs a{text-decoration:none;color:var(--cds-text-secondary)}
+
+/* Product page */
+.pp-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-08);align-items:center}
+@media (min-width:1056px){.pp-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
+.pp-hero .schem{aspect-ratio:16/10}
+.pp-name{font-family:var(--font-display);font-weight:900;font-style:italic;font-size:clamp(3.5rem,10vw,9rem);line-height:.85;margin:var(--sp-04) 0 var(--sp-06);letter-spacing:.01em}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-09)}
+@media (min-width:1056px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:var(--sp-03)}
+.chip{font-size:.8125rem;padding:6px 12px;background:var(--cds-layer-02);color:var(--cds-text-primary)}
+.pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-03)}
+.pager a{background:var(--cds-layer-01);padding:var(--sp-06);text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:background .2s}
+.pager a:hover{background:var(--cds-layer-02)}
+.pager a:last-child{text-align:right}
+.pager b{font-family:var(--font-display);font-size:1.5rem;font-style:italic;font-weight:900}
+
+/* Footer */
+.ftr{border-top:1px solid var(--cds-border-subtle-01);padding-block:var(--sp-10) var(--sp-07)}
+.ftr-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-08)}
+@media (min-width:1056px){.ftr-grid{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}}
+.ftr h5{font-family:var(--font-mono);font-weight:400;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cds-text-helper);margin:0 0 var(--sp-05)}
+.ftr ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ftr a{text-decoration:none;color:var(--cds-text-secondary);font-size:.9375rem}
+.ftr a:hover{color:var(--cds-text-primary)}
+.ftr .giant{font-family:var(--font-display);font-weight:900;font-size:clamp(3.5rem,17vw,17rem);line-height:.8;letter-spacing:-.02em;color:var(--cds-layer-02);margin-top:var(--sp-10);white-space:nowrap;overflow:hidden;user-select:none}
+.ftr .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--sp-05);margin-top:var(--sp-07)}
+
+/* Scroll-driven reveal: content is visible at rest; only browsers with view timelines animate it. */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion:no-preference){
+    .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+    @keyframes rv{from{opacity:.15;transform:translateY(48px)}to{opacity:1;transform:none}}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+
+<header class="hdr" id="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="#home" aria-label="Terron Robotics">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 8h18v5h-6.5v12h-5V13H7z" fill="currentColor"/><rect x="21" y="21" width="4" height="4" fill="#ff5a62"/></svg>
+      <span><b>TERRON</b><small>ROBOTICS</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <div class="hdr-right">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="uk" aria-pressed="true">UA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="mnav wrap" id="mnav" hidden></div>
+
+<main id="app"></main>
+<footer class="ftr" id="ftr"></footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------------- i18n ---------------- */
+const I = {
+uk:{
+  nav:{home:"Головна",products:"Продукти",technology:"Технології",about:"Компанія",news:"Новини",careers:"Кар'єра",contact:"Контакти"},
+  cta:"Звʼязатися",
+  heroEyebrow:"Terron Robotics / Наземні роботизовані комплекси",
+  heroTitle:"Ризик бере<br>на себе робот",
+  heroLead:"Проєктуємо та виробляємо НРК для логістики, евакуації, інженерних і рятувальних робіт. Наша місія: захищати людське життя за допомогою робототехніки.",
+  heroBtn1:"Модельний ряд",heroBtn2:"Надіслати запит",
+  tel:["Статус","виробництво активне","Модельний ряд","5 платформ","Виготовлено","1 500+ комплексів"],
+  manifesto:'Там, де людині <em>надто небезпечно</em>, працює машина. Ми будуємо платформи, які <em>везуть вантаж, виносять поранених і розчищають шлях</em>.',
+  expand:[["2022","на ринку з"],["180+","інженерів, техніків і операторів"],["1 500+","виготовлених комплексів"],["5","продуктових моделей"]],
+  lineupLabel:"Модельний ряд",lineupTitle:"Пʼять платформ. Одна інженерна школа.",lineupLead:"Колісні та гусеничні НРК на спільній модульній архітектурі: однакові вузли, зв'язок і система керування на кожній машині.",
+  explorerLabel:"Технічні характеристики",explorerTitle:"Зміна задач. Зміна місцевості. Одна екосистема.",
+  specNote:"Концептуальні значення",
+  appsLabel:"Сфери застосування",appsTitle:"Де працюють наші машини",
+  advLabel:"Чому Terron",advTitle:"Повний цикл: від креслення до сервісу",
+  facLabel:"Виробництво та сервіс",facTitle:"Власне виробництво в Україні",facLead:"Конструкторське бюро, цехи, випробувальний полігон і сервісна служба працюють в одній команді. Кожна машина проходить ходові випробування перед відвантаженням.",
+  newsLabel:"Новини",newsTitle:"Що нового в Terron",allNews:"Усі новини",
+  careersLabel:"Кар'єра",careersTitle:"Будуйте машини, які рятують життя",careersLead:"Шукаємо інженерів, техніків, програмістів і фахівців з якості. 180+ людей уже в команді.",careersBtn:"Відкриті вакансії",
+  contactLabel:"Контакти",contactTitle:"Обговорімо вашу задачу",contactLead:"Розкажіть про умови експлуатації та вантаж. Інженер з продажу підбере платформу й комплектацію та відповість протягом одного робочого дня.",
+  more:"Детальніше",all:"Усі продукти",
+  specKeys:{payload:"Вантажопідйомність",range:"Запас ходу",speed:"Макс. швидкість",drive:"Тип шасі",mass:"Власна маса",endurance:"Автономність",control:"Дальність керування"},
+  products:{
+    scout:{tag:"Колісна",short:"Компактна платформа для невеликих вантажів і обладнання",long:"Компактна колісна платформа для швидкого транспортування невеликих вантажів, боєкомплекту, води та обладнання. Перевозиться в багажнику пікапа, розгортається однією людиною за кілька хвилин.",apps:["Логістика останньої милі","Доставка обладнання","Розвідка маршруту"],call:["Колісна база 4×4","Вантажна рама","Модуль зв'язку"]},
+    atlas:{tag:"Гусенична",short:"Універсальна гусенична платформа для логістики",long:"Універсальна гусенична платформа для логістичних задач на пересіченій місцевості, у бруді та снігу. Модульна вантажна площадка приймає контейнери, лебідку або спеціальне обладнання.",apps:["Логістика","Підвезення вантажів","Буксирування"],call:["Модульна площадка","Гусеничний рушій","Блок керування"]},
+    lifeline:{tag:"Евакуація",short:"Спеціалізований комплекс для евакуації постраждалих",long:"Спеціалізований комплекс для евакуації постраждалих. Амортизований модуль на дві ноші, низький центр ваги та плавний хід зменшують навантаження на пораненого під час транспортування.",apps:["Евакуація постраждалих","Медичні служби","Аварійно-рятувальні роботи"],call:["Модуль для 2 нош","Амортизація","Захисна рама"]},
+    titan:{tag:"Важка",short:"Важка платформа для великогабаритних вантажів та інженерних робіт",long:"Важка роботизована платформа для великогабаритних вантажів та інженерних робіт. Посилене шасі, кран-маніпулятор і точки кріплення навісного обладнання.",apps:["Великогабаритні вантажі","Інженерні роботи","Розчищення"],call:["Кран-маніпулятор","Посилене шасі","Гусениця 600 мм"]},
+    phoenix:{tag:"Рятувальна",short:"Комплекс для аварійно-рятувальних робіт",long:"Роботизований комплекс для аварійно-рятувальних робіт у зонах руйнувань, задимлення та хімічної небезпеки. Маніпулятор, щогла з камерами та прожекторами, колісна база 6×6.",apps:["Аварійно-рятувальні роботи","Розбір завалів","Розвідка небезпечних зон"],call:["Маніпулятор","Оптична щогла","Колісна база 6×6"]}
+  },
+  appsList:[
+    ["Логістика","Підвезення вантажів, пального та обладнання там, де ризиковано відправляти водія.","SCOUT · ATLAS · TITAN"],
+    ["Евакуація","Винесення постраждалих із небезпечної зони без ризику для евакуаційної групи.","LIFELINE"],
+    ["Інженерні роботи","Розчищення, буксирування та роботи з навісним обладнанням.","TITAN · ATLAS"],
+    ["Аварійно-рятувальні роботи","Розвідка та робота в зонах руйнувань, задимлення, хімічної небезпеки.","PHOENIX"]
+  ],
+  adv:[
+    ["Власне виробництво","Повний цикл в Україні: зварювання, складання, електроніка, фарбування."],
+    ["Власний R&D","Конструкторське бюро та програмісти доводять платформи за відгуками з поля."],
+    ["Модульність","Спільні вузли та швидкозмінні модулі під різні задачі на одному шасі."],
+    ["Контроль якості","Ходові та кліматичні випробування кожної машини на власному полігоні."],
+    ["Сервіс","Гарантійне та післягарантійне обслуговування, склад запчастин."],
+    ["Навчання","Курси для операторів і техніків, на базі замовника або на нашому полігоні."],
+    ["Постійне вдосконалення","Оновлення ПЗ та апгрейд вузлів для машин, що вже в експлуатації."]
+  ],
+  fac:[["R&D","Конструкторське бюро","Механіка, електроніка, ПЗ керування в одній команді."],["01","Виробництво","Цехи зварювання, механообробки та складання."],["02","Випробування","Полігон із трасами різної складності."],["03","Сервіс","Гарантія, ремонт, запчастини, навчання операторів."]],
+  news:[
+    ["Пример","LIFELINE отримав оновлений модуль для нош","Новий підвіс зменшує вібрацію на ношах під час руху пересіченою місцевістю."],
+    ["Пример","Terron Robotics розширює виробничі потужності","Нова лінія складання збільшує випуск гусеничних платформ."],
+    ["Пример","Навчальний центр для операторів НРК","Курс на 5 днів: керування, обслуговування, польовий ремонт."]
+  ],
+  jobs:[["Інженер-конструктор (шасі)","R&D · Повна зайнятість"],["Embedded-розробник (C/C++)","R&D · Повна зайнятість"],["Технік-складальник","Виробництво · Повна зайнятість"],["Інженер з випробувань","Полігон · Повна зайнятість"],["Інженер сервісу","Сервіс · Відрядження"]],
+  ex:"приклад",
+  form:{name:"Ім'я та прізвище",org:"Організація",email:"Email",phone:"Телефон",topic:"Тема звернення",topics:["Закупівля НРК","Партнерство / дистрибуція","Сервіс і навчання","Інвестиції","Преса","Інше"],product:"Модель, що цікавить",any:"Ще не визначились",msg:"Повідомлення",send:"Надіслати запит",req:"Заповніть це поле",reqEmail:"Вкажіть коректний email",okT:"Запит прийнято (демо)",okD:"Це превʼю: форма ще не підключена до пошти чи CRM, тому повідомлення нікуди не надіслано."},
+  contactInfo:[["Відділ продажу","sales@terron.example"],["Партнерство","partners@terron.example"],["Пресслужба","press@terron.example"]],
+  about:{title:"Захищаємо життя технологіями",lead:"TERRON ROBOTICS — українська MilTech-компанія, що розробляє та виробляє наземні роботизовані комплекси. Ми з'явилися у 2022 році з однією метою: забрати людину з найнебезпечніших ділянок роботи.",mission:"Місія",missionT:"Захищати людське життя за допомогою роботизованих технологій.",markets:"Ринки",marketsT:"Україна та міжнародні партнери. Працюємо з державними замовниками, рятувальними та медичними службами, промисловими підприємствами та дистриб'юторами.",aud:"Для кого ми працюємо",audList:["Державні та оборонні організації","Рятувальні та медичні служби","Промислові підприємства","Міжнародні партнери та дистриб'ютори","Інвестори"]},
+  tech:{title:"Технології та виробництво",lead:"Модульна архітектура, власна електроніка та повний виробничий цикл дозволяють нам швидко оновлювати платформи й тримати сталу якість у серійному випуску.",archT:"Модульна архітектура",arch:[["Шасі","Колісні 4×4 / 6×6 та гусеничні бази на спільних вузлах."],["Енергетика","Змінні акумуляторні модулі, швидка заміна в полі."],["Керування","Єдиний пульт і ПЗ для всіх моделей. Шифрований радіоканал."],["Модулі задач","Вантажні площадки, ноші, маніпулятор, лебідка, оптична щогла."]],serviceT:"Сервіс і навчання",service:["Гарантійне обслуговування","Післягарантійний ремонт","Склад запчастин","Навчання операторів і техніків","Оновлення ПЗ"]},
+  newsPage:"Новини компанії",careersPage:"Кар'єра в Terron",careersPageLead:"Ми ростемо і шукаємо людей, яким важливо, що їхня робота рятує життя. Власне виробництво, сильна інженерна команда та продукти, що працюють у реальних умовах.",benefits:["Офіційне працевлаштування","Бронювання (для критичних посад)","Навчання та менторство","Робота з реальною технікою"],apply:"Відгукнутися",
+  ftr:{tag:"Наземні роботизовані комплекси для логістики, евакуації, інженерних і рятувальних робіт.",company:"Компанія",products:"Продукти",contact:"Контакти",rights:"© 2026 Terron Robotics. Превʼю сайту, контент частково умовний.",top:"Нагору"},
+  back:"Назад",prev:"Попередня",next:"Наступна",applications:"Застосування",overview:"Огляд",keyspecs:"Основні характеристики",ask:"Запросити презентацію"
+},
+en:{
+  nav:{home:"Home",products:"Products",technology:"Technology",about:"Company",news:"News",careers:"Careers",contact:"Contact"},
+  cta:"Contact us",
+  heroEyebrow:"Terron Robotics / Unmanned ground vehicles",
+  heroTitle:"Let the robot<br>take the risk",
+  heroLead:"We design and build UGVs for logistics, casualty evacuation, engineering and rescue work. Our mission: protecting human life through robotics.",
+  heroBtn1:"See the lineup",heroBtn2:"Send a request",
+  tel:["Status","production active","Lineup","5 platforms","Built","1,500+ units"],
+  manifesto:'Where it is <em>too dangerous for people</em>, a machine goes in. We build platforms that <em>haul cargo, carry out the wounded and clear the way</em>.',
+  expand:[["2022","on the market since"],["180+","engineers, technicians and operators"],["1,500+","units built"],["5","product models"]],
+  lineupLabel:"Lineup",lineupTitle:"Five platforms. One engineering school.",lineupLead:"Wheeled and tracked UGVs on a shared modular architecture: the same components, comms and control system on every machine.",
+  explorerLabel:"Specifications",explorerTitle:"Changing tasks. Changing terrain. One ecosystem.",
+  specNote:"Concept values",
+  appsLabel:"Applications",appsTitle:"Where our machines work",
+  advLabel:"Why Terron",advTitle:"Full cycle: from drawing board to service",
+  facLabel:"Production & service",facTitle:"Built in Ukraine, in-house",facLead:"Design office, workshops, test ground and service team work as one. Every vehicle passes drive tests before it ships.",
+  newsLabel:"News",newsTitle:"What's new at Terron",allNews:"All news",
+  careersLabel:"Careers",careersTitle:"Build machines that save lives",careersLead:"We're hiring engineers, technicians, developers and quality specialists. 180+ people already on the team.",careersBtn:"Open positions",
+  contactLabel:"Contact",contactTitle:"Let's discuss your task",contactLead:"Tell us about the operating conditions and the load. A sales engineer will match the platform and configuration and reply within one business day.",
+  more:"Learn more",all:"All products",
+  specKeys:{payload:"Payload",range:"Range",speed:"Top speed",drive:"Drivetrain",mass:"Curb weight",endurance:"Endurance",control:"Control range"},
+  products:{
+    scout:{tag:"Wheeled",short:"Compact platform for small loads and equipment",long:"A compact wheeled platform for fast delivery of small loads, water and equipment. Fits in a pickup bed and is deployed by one person in minutes.",apps:["Last-mile logistics","Equipment delivery","Route reconnaissance"],call:["4×4 wheelbase","Cargo frame","Comms module"]},
+    atlas:{tag:"Tracked",short:"Versatile tracked platform for logistics",long:"A versatile tracked platform for logistics across rough terrain, mud and snow. The modular deck takes containers, a winch or special equipment.",apps:["Logistics","Supply runs","Towing"],call:["Modular deck","Track drive","Control unit"]},
+    lifeline:{tag:"Evacuation",short:"Dedicated casualty evacuation system",long:"A dedicated system for evacuating casualties. A suspended module for two stretchers, a low centre of gravity and a smooth ride reduce strain on the wounded in transit.",apps:["Casualty evacuation","Medical services","Emergency response"],call:["2-stretcher module","Suspension","Protective frame"]},
+    titan:{tag:"Heavy",short:"Heavy platform for oversized loads and engineering work",long:"A heavy robotic platform for oversized loads and engineering work. Reinforced chassis, loader crane and mounting points for attachments.",apps:["Oversized cargo","Engineering work","Clearing"],call:["Loader crane","Reinforced chassis","600 mm track"]},
+    phoenix:{tag:"Rescue",short:"System for emergency and rescue operations",long:"A robotic system for rescue work in collapse zones, smoke and chemical hazards. Manipulator arm, camera and floodlight mast, 6×6 wheelbase.",apps:["Emergency & rescue","Debris removal","Hazard-zone reconnaissance"],call:["Manipulator","Optics mast","6×6 wheelbase"]}
+  },
+  appsList:[
+    ["Logistics","Delivering cargo, fuel and equipment where sending a driver is too risky.","SCOUT · ATLAS · TITAN"],
+    ["Evacuation","Moving casualties out of danger without putting an evacuation team at risk.","LIFELINE"],
+    ["Engineering","Clearing, towing and work with attachments.","TITAN · ATLAS"],
+    ["Emergency & rescue","Reconnaissance and work in collapse zones, smoke and chemical hazards.","PHOENIX"]
+  ],
+  adv:[
+    ["In-house production","Full cycle in Ukraine: welding, assembly, electronics, painting."],
+    ["In-house R&D","Our design office and developers refine platforms based on field feedback."],
+    ["Modularity","Shared components and quick-swap modules for different tasks on one chassis."],
+    ["Quality control","Drive and climate testing of every vehicle on our own test ground."],
+    ["Service","Warranty and post-warranty service, spare parts stock."],
+    ["Training","Courses for operators and technicians, on your site or at our test ground."],
+    ["Continuous improvement","Software updates and component upgrades for vehicles already in service."]
+  ],
+  fac:[["R&D","Design office","Mechanics, electronics and control software in one team."],["01","Production","Welding, machining and assembly shops."],["02","Testing","Test ground with tracks of varying difficulty."],["03","Service","Warranty, repair, spare parts, operator training."]],
+  news:[
+    ["Example","LIFELINE gets an upgraded stretcher module","New suspension reduces vibration on stretchers when crossing rough terrain."],
+    ["Example","Terron Robotics expands production capacity","A new assembly line increases output of tracked platforms."],
+    ["Example","Training centre for UGV operators","A 5-day course: driving, maintenance, field repair."]
+  ],
+  jobs:[["Design engineer (chassis)","R&D · Full-time"],["Embedded developer (C/C++)","R&D · Full-time"],["Assembly technician","Production · Full-time"],["Test engineer","Test ground · Full-time"],["Field service engineer","Service · Travel"]],
+  ex:"example",
+  form:{name:"Full name",org:"Organisation",email:"Email",phone:"Phone",topic:"Topic",topics:["UGV procurement","Partnership / distribution","Service & training","Investment","Press","Other"],product:"Model of interest",any:"Not decided yet",msg:"Message",send:"Send request",req:"Please fill in this field",reqEmail:"Enter a valid email",okT:"Request received (demo)",okD:"This is a preview: the form is not connected to email or a CRM yet, so nothing was sent."},
+  contactInfo:[["Sales","sales@terron.example"],["Partnerships","partners@terron.example"],["Press","press@terron.example"]],
+  about:{title:"Protecting life with technology",lead:"TERRON ROBOTICS is a Ukrainian MilTech company that designs and manufactures unmanned ground vehicles. We started in 2022 with one goal: to take people out of the most dangerous parts of the job.",mission:"Mission",missionT:"To protect human life through robotic technology.",markets:"Markets",marketsT:"Ukraine and international partners. We work with government customers, rescue and medical services, industrial companies and distributors.",aud:"Who we work with",audList:["Government and defence organisations","Rescue and medical services","Industrial companies","International partners and distributors","Investors"]},
+  tech:{title:"Technology & production",lead:"A modular architecture, in-house electronics and a full production cycle let us update platforms quickly and keep quality consistent in serial production.",archT:"Modular architecture",arch:[["Chassis","Wheeled 4×4 / 6×6 and tracked bases on shared components."],["Power","Swappable battery modules, quick change in the field."],["Control","One controller and software for all models. Encrypted radio link."],["Mission modules","Cargo decks, stretchers, manipulator, winch, optics mast."]],serviceT:"Service & training",service:["Warranty service","Post-warranty repair","Spare parts stock","Operator and technician training","Software updates"]},
+  newsPage:"Company news",careersPage:"Careers at Terron",careersPageLead:"We're growing and looking for people who care that their work saves lives. In-house production, a strong engineering team and products that work in real conditions.",benefits:["Official employment","Draft deferral (critical roles)","Training and mentoring","Hands-on work with real machines"],apply:"Apply",
+  ftr:{tag:"Unmanned ground vehicles for logistics, evacuation, engineering and rescue work.",company:"Company",products:"Products",contact:"Contact",rights:"© 2026 Terron Robotics. Website preview, some content is placeholder.",top:"Back to top"},
+  back:"Back",prev:"Previous",next:"Next",applications:"Applications",overview:"Overview",keyspecs:"Key specifications",ask:"Request a presentation"
+}};
+// fix typo-safe label for example tag in UK
+I.uk.news.forEach(n=>n[0]="Приклад");
+
+/* Placeholder specs (marked in UI) */
+const P = [
+ {id:"scout",name:"SCOUT",type:"wheel4",spec:{payload:"150 kg",range:"25 km",speed:"20 km/h",drive:"4×4",mass:"280 kg",endurance:"6 h",control:"3 km"}},
+ {id:"atlas",name:"ATLAS",type:"track",spec:{payload:"400 kg",range:"40 km",speed:"15 km/h",drive:"track",mass:"650 kg",endurance:"8 h",control:"5 km"}},
+ {id:"lifeline",name:"LIFELINE",type:"evac",spec:{payload:"2 × stretcher / 300 kg",range:"30 km",speed:"12 km/h",drive:"track",mass:"600 kg",endurance:"7 h",control:"5 km"}},
+ {id:"titan",name:"TITAN",type:"heavy",spec:{payload:"1 200 kg",range:"60 km",speed:"12 km/h",drive:"track",mass:"1 900 kg",endurance:"10 h",control:"7 km"}},
+ {id:"phoenix",name:"PHOENIX",type:"rescue",spec:{payload:"80 kg (arm)",range:"30 km",speed:"10 km/h",drive:"6×6",mass:"900 kg",endurance:"6 h",control:"5 km"}}
+];
+const driveLabel={uk:{track:"Гусеничне","4×4":"Колісне 4×4","6×6":"Колісне 6×6"},en:{track:"Tracked","4×4":"Wheeled 4×4","6×6":"Wheeled 6×6"}};
+function unitLoc(v){ if(lang!=="uk")return v; return v.replace(/\bkg\b/g,"кг").replace(/\bkm\/h\b/g,"км/год").replace(/\bkm\b/g,"км").replace(/(\d) h\b/g,"$1 год").replace("stretcher","ноші").replace("(arm)","(маніпулятор)"); }
+
+/* ---------------- Blueprint robot drawings (side view, viewBox 400x220) ---------------- */
+function wheel(cx,cy,r){return `<circle cx="${cx}" cy="${cy}" r="${r}"/><circle cx="${cx}" cy="${cy}" r="${r*.62}"/><circle cx="${cx}" cy="${cy}" r="${r*.18}"/>`+[0,60,120].map(a=>{const x=Math.cos(a*Math.PI/180)*r*.62,y=Math.sin(a*Math.PI/180)*r*.62;return `<line x1="${cx-x}" y1="${cy-y}" x2="${cx+x}" y2="${cy+y}" opacity=".5"/>`}).join("");}
+function track(x1,x2,yTop,yBot,n){const h=yBot-yTop,r=h/2;let s=`<rect x="${x1}" y="${yTop}" width="${x2-x1}" height="${h}" rx="${r}"/><rect x="${x1+5}" y="${yTop+5}" width="${x2-x1-10}" height="${h-10}" rx="${r-5}" opacity=".5"/>`;
+ const step=(x2-x1-2*r)/(n-1);for(let i=0;i<n;i++){const cx=x1+r+i*step,rr=(i===0||i===n-1)?r-8:r*.42;s+=`<circle cx="${cx}" cy="${yTop+r+(i===0||i===n-1?0:r*.25)}" r="${rr}"/>`;}
+ for(let x=x1+r;x<x2-r;x+=9){s+=`<line x1="${x}" y1="${yBot}" x2="${x}" y2="${yBot-4}" opacity=".6"/>`;}return s;}
+function robotSVG(t){
+ let g="";
+ if(t==="wheel4"){g=`<path d="M70 120 L88 92 H300 L326 120 V146 H70 Z"/><path d="M96 92 V70 H284 V92" /><line x1="96" y1="80" x2="284" y2="80" opacity=".5"/>`+[120,150,180,210,240,270].map(x=>`<line x1="${x}" y1="70" x2="${x}" y2="92" opacity=".5"/>`).join("")+`<rect x="292" y="52" width="14" height="40"/><line x1="299" y1="52" x2="299" y2="30"/><circle cx="299" cy="28" r="3"/><line x1="70" y1="132" x2="326" y2="132" opacity=".5"/>`+wheel(118,158,30)+wheel(282,158,30);}
+ if(t==="track"){g=`<path d="M60 128 L78 96 H322 L342 128 Z"/><rect x="88" y="66" width="226" height="30"/>`+[120,160,200,240,280].map(x=>`<line x1="${x}" y1="66" x2="${x}" y2="96" opacity=".5"/>`).join("")+`<rect x="314" y="40" width="10" height="56"/><rect x="306" y="30" width="26" height="12"/>`+track(52,348,128,190,6);}
+ if(t==="evac"){g=`<path d="M60 128 L78 104 H322 L342 128 Z"/><path d="M84 104 V54 H318 V104" /><path d="M84 54 L100 40 H302 L318 54" opacity=".8"/><rect x="96" y="70" width="210" height="10" rx="5"/><rect x="96" y="88" width="210" height="10" rx="5"/><line x1="96" y1="84" x2="306" y2="84" opacity=".35"/>`+[110,290].map(x=>`<line x1="${x}" y1="80" x2="${x}" y2="104" opacity=".6"/>`).join("")+`<path d="M330 104 L346 64 h10" /><rect x="352" y="58" width="12" height="10"/>`+track(52,348,128,188,6);}
+ if(t==="heavy"){g=`<path d="M30 124 L46 92 H350 L372 124 Z"/><rect x="54" y="62" width="200" height="30"/>`+[84,114,144,174,204,234].map(x=>`<line x1="${x}" y1="62" x2="${x}" y2="92" opacity=".5"/>`).join("")+`<rect x="276" y="70" width="30" height="22"/><path d="M291 70 L330 22 L380 40" stroke-width="5" opacity=".9"/><path d="M291 70 L330 22 L380 40" stroke="var(--cds-background)" stroke-width="2.4"/><line x1="380" y1="40" x2="380" y2="72"/><path d="M372 72 h16 l-4 10 h-8 z"/>`+track(22,378,124,194,8);}
+ if(t==="rescue"){g=`<path d="M52 118 L72 90 H316 L340 118 V140 H52 Z"/><rect x="86" y="62" width="120" height="28"/><rect x="226" y="40" width="8" height="50"/><rect x="216" y="28" width="28" height="14"/><circle cx="230" cy="35" r="4"/><path d="M290 90 L320 50 L366 62 L372 98" stroke-width="5" opacity=".9"/><path d="M290 90 L320 50 L366 62 L372 98" stroke="var(--cds-background)" stroke-width="2.4"/><path d="M364 98 l8 16 l8 -16" /><line x1="52" y1="128" x2="340" y2="128" opacity=".5"/>`+wheel(96,154,26)+wheel(186,154,26)+wheel(276,154,26);}
+ const ground=`<line x1="0" y1="${t==="wheel4"?188:t==="rescue"?180:t==="heavy"?194:t==="evac"?188:190}" x2="400" y2="${t==="wheel4"?188:t==="rescue"?180:t==="heavy"?194:t==="evac"?188:190}" stroke-dasharray="2 6" opacity=".5"/>`;
+ return `<svg viewBox="0 0 400 220" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="draw" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${g}${ground}</g></svg>`;
+}
+// callout positions (% of schematic box) per type
+const CALL={wheel4:[[16,30,"l"],[62,26,"r"],[64,74,"r"]],track:[[14,28,"l"],[18,78,"l"],[66,20,"r"]],evac:[[14,30,"l"],[16,78,"l"],[66,16,"r"]],heavy:[[62,14,"r"],[10,30,"l"],[12,80,"l"]],rescue:[[66,22,"r"],[40,10,"r"],[10,76,"l"]]};
+
+const ARROW='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg>';
+const ICONS=[ // simple line icons for advantages
+'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 28V14l8 5v-5l8 5v-5l8 5v9z"/><path d="M23 14V4h4v12"/></svg>',
+'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="5"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5M6.8 6.8l3.5 3.5M21.7 21.7l3.5 3.5M6.8 25.2l3.5-3.5M21.7 10.3l3.5-3.5"/></svg>',
+'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="11" height="11"/><rect x="18" y="3" width="11" height="11"/><rect x="3" y="18" width="11" height="11"/><rect x="18" y="18" width="11" height="11" stroke-dasharray="2 2"/></svg>',
+'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z"/><path d="M11 16l4 4 7-8"/></svg>',
+'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 4a7 7 0 00-6 10L4 24l4 4 10-10a7 7 0 0010-6l-4 4-4-1-1-4z"/></svg>',
+'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l14-7 14 7-14 7z"/><path d="M8 15v7c4 4 12 4 16 0v-7M28 13v8"/></svg>',
+'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 26l8-8 6 6 10-14"/><path d="M21 10h7v7"/></svg>'
+];
+
+/* ---------------- State & helpers ---------------- */
+let lang="uk";
+try{const s=localStorage.getItem("terron-lang"); if(s==="en"||s==="uk")lang=s;}catch(e){}
+const L=()=>I[lang];
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const routes=["home","products","technology","about","news","careers","contact"];
+function current(){const h=(location.hash||"#home").slice(1);if(h.startsWith("product-")&&P.some(p=>"product-"+p.id===h))return h;return routes.includes(h)?h:"home";}
+
+/* ---------------- Section builders ---------------- */
+function card(p){const d=L().products[p.id];return `<a class="pcard rv" href="#product-${p.id}"><span class="tag">${d.tag}</span><div class="art">${robotSVG(p.type)}</div><div class="meta"><div class="nm">${p.name}</div><div class="ds">${d.short}</div><span class="go">${ARROW}</span></div></a>`;}
+function specList(p,limit){const k=L().specKeys;return Object.entries(p.spec).slice(0,limit||99).map(([key,v])=>`<li><span>${k[key]}</span><span>${key==="drive"?driveLabel[lang][v]:unitLoc(v)}</span></li>`).join("");}
+function schem(p,big){const d=L().products[p.id];const c=CALL[p.type];return `<div class="schem">${big?"":`<span class="tag">${d.tag}</span>`}<i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><div class="art">${robotSVG(p.type)}</div>${c.map((q,i)=>`<span class="callout ${q[2]}" style="left:${q[0]}%;top:${q[1]}%;animation-delay:${.6+i*.15}s">${d.call[i]}</span>`).join("")}<span class="scale">◁ 360° ▷</span></div>`;}
+
+function secHead(label,title,lead,extra){return `<div class="rule idx rv"><span class="label">${label}</span><span class="label">${extra||"TERRON / "+new Date().getFullYear()}</span></div><div class="sec-head"><h2 class="h1 rv">${title}</h2>${lead?`<p class="lead rv">${lead}</p>`:""}</div>`;}
+
+function lineup(){return `<section class="sec" id="lineup"><div class="wrap">${secHead(L().lineupLabel,L().lineupTitle,L().lineupLead,"05 / "+(lang==="uk"?"МОДЕЛЕЙ":"MODELS"))}<div class="cards">${P.map(card).join("")}</div></div></section>`;}
+
+function explorer(){return `<section class="sec" style="padding-top:0"><div class="wrap">${secHead(L().explorerLabel,L().explorerTitle,"")}
+ <div class="tabs" role="tablist">${P.map((p,i)=>`<button role="tab" type="button" aria-selected="${i===0}" data-p="${p.id}">${p.name}</button>`).join("")}</div>
+ <div class="explorer" id="explorer"></div></div></section>`;}
+function explorerBody(id){const p=P.find(x=>x.id===id),d=L().products[id];return `<div>${schem(p)}</div><div style="display:flex;flex-direction:column;justify-content:space-between;gap:var(--sp-07)"><div><h3 class="pname">${p.name}</h3><p class="muted" style="margin-top:var(--sp-05);max-width:44ch">${d.long}</p></div><div><div class="label" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${L().keyspecs}</span><span class="ph">${L().specNote}</span></div><ul class="specs" style="margin-top:var(--sp-04)">${specList(p,4)}</ul><div class="btn-row" style="margin-top:var(--sp-06)"><a class="btn btn-ghost" href="#product-${id}">${L().more} ${ARROW}</a></div></div></div>`;}
+
+function apps(){return `<section class="sec" style="padding-top:0"><div class="wrap">${secHead(L().appsLabel,L().appsTitle,"")}<div class="apps">${L().appsList.map((a,i)=>`<div class="app rv"><span class="label">${String(i+1).padStart(2,"0")}</span><h3 class="h3">${a[0]}</h3><p class="muted" style="margin:0;max-width:40ch">${a[1]}</p><span class="models">${a[2]}</span></div>`).join("")}</div></div></section>`;}
+
+function advantages(){return `<section class="sec" style="padding-top:0"><div class="wrap">${secHead(L().advLabel,L().advTitle,"")}<div class="adv">${L().adv.map((a,i)=>`<div class="rv">${ICONS[i]}<div><h4>${a[0]}</h4><p>${a[1]}</p></div></div>`).join("")}<div class="rv" style="background:var(--brand-red);color:#fff;justify-content:flex-end"><h4 style="font-size:1.5rem">${lang==="uk"?"1 500+ машин у роботі":"1,500+ machines in service"}</h4><a class="btn btn-inv" style="background:#0f0f10;color:#fff" href="#contact">${L().cta} ${ARROW}</a></div></div></div></section>`;}
+
+function facility(){return `<section class="sec paper"><div class="wrap">${secHead(L().facLabel,L().facTitle,L().facLead)}<div class="facility">${L().fac.map(f=>`<div class="fac rv"><span class="n">${f[0]}</span><div><h4>${f[1]}</h4><p>${f[2]}</p></div></div>`).join("")}</div><div class="btn-row" style="margin-top:var(--sp-07)"><a class="btn btn-ghost" href="#technology">${L().nav.technology} ${ARROW}</a></div></div></section>`;}
+
+function newsThumb(i){const types=["evac","track","wheel4"];return robotSVG(types[i%3]);}
+function newsGrid(){return `<div class="news">${L().news.map((n,i)=>`<a class="nitem rv" href="#news"><div class="thumb">${newsThumb(i)}</div><span class="label">${["14.11.2026","02.10.2026","18.09.2026"][i]} · <span class="ph">${L().ex}</span></span><h3>${n[1]}</h3><p>${n[2]}</p></a>`).join("")}</div>`;}
+function newsSec(){return `<section class="sec"><div class="wrap">${secHead(L().newsLabel,L().newsTitle,"")}${newsGrid()}<div class="btn-row" style="margin-top:var(--sp-08)"><a class="btn btn-ghost" href="#news">${L().allNews} ${ARROW}</a></div></div></section>`;}
+
+function careersBand(){return `<section class="redband"><div class="wrap" style="padding-block:var(--sp-11)"><div class="sec-head" style="margin:0"><div><span class="label">${L().careersLabel}</span><h2 class="h1" style="margin-top:var(--sp-05)">${L().careersTitle}</h2></div><div style="display:flex;flex-direction:column;gap:var(--sp-06);align-items:flex-start"><p class="lead" style="color:rgba(255,255,255,.88)">${L().careersLead}</p><a class="btn btn-inv" href="#careers">${L().careersBtn} ${ARROW}</a></div></div></div></section>`;}
+
+function contactForm(){const f=L().form;return `<form class="form" id="cform" novalidate>
+ <div class="field"><label for="f-name">${f.name}</label><input id="f-name" name="name" autocomplete="name" required><div class="err">${f.req}</div></div>
+ <div class="field"><label for="f-org">${f.org}</label><input id="f-org" name="org" autocomplete="organization"></div>
+ <div class="field"><label for="f-email">${f.email}</label><input id="f-email" name="email" type="email" autocomplete="email" required><div class="err">${f.reqEmail}</div></div>
+ <div class="field"><label for="f-phone">${f.phone}</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+ <div class="field"><label for="f-topic">${f.topic}</label><select id="f-topic" name="topic">${f.topics.map(t=>`<option>${t}</option>`).join("")}</select></div>
+ <div class="field"><label for="f-product">${f.product}</label><select id="f-product" name="product"><option>${f.any}</option>${P.map(p=>`<option>${p.name}</option>`).join("")}</select></div>
+ <div class="field full"><label for="f-msg">${f.msg}</label><textarea id="f-msg" name="msg"></textarea></div>
+ <div class="full"><button class="btn btn-primary" type="submit">${f.send} ${ARROW}</button></div>
+ <div class="full" id="f-ok" hidden><div class="notice"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#42be65" stroke-width="2"><path d="M4 10l4 4 8-8"/></svg><div><b>${f.okT}</b><span class="muted">${f.okD}</span></div></div></div>
+</form>`;}
+function contactSec(withHead){return `<section class="sec" id="contact-sec"><div class="wrap">${withHead?secHead(L().contactLabel,L().contactTitle,L().contactLead):""}<div class="two"><div style="display:flex;flex-direction:column;gap:var(--sp-06)">${L().contactInfo.map(c=>`<div class="rule" style="padding-top:var(--sp-04)"><div class="label">${c[0]}</div><div style="font-family:var(--font-mono);font-size:1.1rem;margin-top:6px;user-select:all">${c[1]}</div></div>`).join("")}<span class="ph" style="align-self:flex-start">${lang==="uk"?"контакти умовні":"placeholder contacts"}</span></div>${contactForm()}</div></div></section>`;}
+
+function stats(){const e=L().expand;return `<div class="stats">${e.map(s=>`<div class="rv"><b data-count="${s[0]}">${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>`;}
+
+function pageHead(title,lead,crumb){return `<section class="phead"><canvas class="ph-canvas" style="position:absolute;inset:0;width:100%;height:100%;opacity:.45"></canvas><div class="wrap" style="position:relative"><div class="crumbs"><a href="#home">Terron</a> / ${crumb||title}</div><h1 class="h1">${title}</h1>${lead?`<p class="lead" style="margin-top:var(--sp-06);max-width:52ch">${lead}</p>`:""}</div></section>`;}
+
+/* ---------------- Pages ---------------- */
+const pages={
+ home(){const l=L();return `
+ <section class="hero"><canvas id="terrain" aria-hidden="true"></canvas><div class="hero-video" id="heroVideo" aria-hidden="true"></div><div class="crosshair" aria-hidden="true"></div>
+  <div class="wrap"><div class="hero-grid">
+   <span class="label" style="color:var(--cds-text-primary)">${l.heroEyebrow}</span>
+   <h1 class="display">${l.heroTitle}</h1>
+   <div class="hero-foot">
+    <p class="lead" style="color:#d0d0d2">${l.heroLead}</p>
+    <div class="telemetry"><div><span class="dot"></span>${l.tel[0]}: <b>${l.tel[1]}</b></div><div>${l.tel[2]}: <b>${l.tel[3]}</b></div><div>${l.tel[4]}: <b>${l.tel[5]}</b></div></div>
+    <div class="btn-row"><a class="btn btn-primary" href="#products">${l.heroBtn1} ${ARROW}</a><a class="btn btn-ghost" href="#contact">${l.heroBtn2} ${ARROW}</a></div>
+   </div></div></div></section>
+ <section class="sec"><div class="wrap"><div class="rule idx"><span class="label">${lang==="uk"?"Місія":"Mission"}</span><span class="label">EST. 2022</span></div><p class="manifesto rv">${l.manifesto}</p></div></section>
+ <section class="expand" id="expand" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="expand-stick"><div class="expand-frame" id="xframe"><canvas id="xcanvas" aria-hidden="true"></canvas></div><div class="expand-num"><div class="big" id="xbig">${l.expand[0][0]}</div><div class="cap" id="xcap">${l.expand[0][1]}</div></div><div class="expand-ticks">${l.expand.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div></section>
+ ${lineup()}${explorer()}${apps()}${advantages()}${facility()}${newsSec()}${careersBand()}${contactSec(true)}`;},
+
+ products(){return pageHead(L().nav.products,L().lineupLead)+`<section class="sec"><div class="wrap"><div class="cards">${P.map(card).join("")}</div></div></section>`+explorer()+apps()+careersBand().replace(/careers/g,"careers");},
+
+ technology(){const t=L().tech;return pageHead(t.title,t.lead)+`<section class="sec"><div class="wrap">${secHead(t.archT,lang==="uk"?"Одна платформа, різні задачі":"One platform, many tasks","")}<div class="adv">${t.arch.map((a,i)=>`<div class="rv"><span class="label red">${String(i+1).padStart(2,"0")}</span><div><h4>${a[0]}</h4><p>${a[1]}</p></div></div>`).join("")}</div></div></section>`+facility()+advantages()+`<section class="sec"><div class="wrap">${secHead(t.serviceT,lang==="uk"?"Підтримка протягом усього терміну служби":"Support for the whole service life","")}<div class="chips">${t.service.map(s=>`<span class="chip">${s}</span>`).join("")}</div></div></section>`+contactSec(true);},
+
+ about(){const a=L().about;return pageHead(a.title,a.lead,L().nav.about)+`<section class="sec"><div class="wrap">${stats()}</div></section>
+ <section class="sec" style="padding-top:0"><div class="wrap two"><div><div class="rule idx"><span class="label">${a.mission}</span></div><p class="manifesto" style="font-size:clamp(1.5rem,3vw,2.6rem)">${a.missionT}</p></div><div><div class="rule idx"><span class="label">${a.markets}</span></div><p class="lead" style="max-width:48ch">${a.marketsT}</p><div class="rule idx" style="margin-top:var(--sp-09)"><span class="label">${a.aud}</span></div><div class="chips">${a.audList.map(s=>`<span class="chip">${s}</span>`).join("")}</div></div></div></section>`+facility()+careersBand();},
+
+ news(){return pageHead(L().newsPage,"")+`<section class="sec"><div class="wrap">${newsGrid()}</div></section>`;},
+
+ careers(){const l=L();return pageHead(l.careersPage,l.careersPageLead)+`<section class="sec"><div class="wrap"><div class="chips" style="margin-bottom:var(--sp-10)">${l.benefits.map(b=>`<span class="chip">${b}</span>`).join("")}</div><div class="jobs">${l.jobs.map(j=>`<a class="job rv" href="#contact"><div><h3>${j[0]}</h3><div class="label">${j[1]} · <span class="ph">${l.ex}</span></div></div><span class="go">${ARROW}</span></a>`).join("")}</div></div></section>`;},
+
+ contact(){return pageHead(L().contactTitle,L().contactLead,L().nav.contact)+contactSec(false);}
+};
+function productPage(id){const p=P.find(x=>x.id===id),d=L().products[id],i=P.indexOf(p),prev=P[(i+P.length-1)%P.length],next=P[(i+1)%P.length];
+ return `<section class="phead" style="border:0;padding-bottom:var(--sp-09)"><div class="wrap"><div class="crumbs"><a href="#home">Terron</a> / <a href="#products">${L().nav.products}</a> / ${p.name}</div>
+ <div class="pp-hero"><div><span class="chip">${d.tag}</span><h1 class="pp-name">${p.name}</h1><p class="lead">${d.short}</p><div class="btn-row" style="margin-top:var(--sp-07)"><a class="btn btn-primary" href="#contact">${L().ask} ${ARROW}</a></div></div>${schem(p,true)}</div></div></section>
+ <section class="sec" style="padding-top:var(--sp-09)"><div class="wrap two"><div><div class="rule idx"><span class="label">${L().overview}</span></div><p style="font-size:1.25rem;line-height:1.55;max-width:48ch;margin:0">${d.long}</p><div class="rule idx" style="margin-top:var(--sp-09)"><span class="label">${L().applications}</span></div><div class="chips">${d.apps.map(a=>`<span class="chip">${a}</span>`).join("")}</div></div>
+ <div><div class="rule idx"><span class="label">${L().keyspecs}</span><span class="ph">${L().specNote}</span></div><ul class="specs" style="margin-top:0">${specList(p)}</ul></div></div></section>
+ <section class="sec" style="padding-top:0"><div class="wrap"><div class="pager"><a href="#product-${prev.id}"><span class="label">← ${L().prev}</span><b>${prev.name}</b></a><a href="#product-${next.id}"><span class="label">${L().next} →</span><b>${next.name}</b></a></div></div></section>`+contactSec(true);}
+
+/* ---------------- Chrome (nav/footer) ---------------- */
+function renderChrome(r){const n=L().nav;const active=r.startsWith("product-")?"products":r;
+ const links=routes.map(k=>`<a href="#${k}" ${k===active?'aria-current="page"':""}>${n[k]}</a>`).join("");
+ $("#nav").innerHTML=links; $("#mnav").innerHTML=links;
+ $$(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
+ document.documentElement.lang=lang==="uk"?"uk":"en";
+ const f=L().ftr;
+ $("#ftr").innerHTML=`<div class="wrap"><div class="ftr-grid"><div><a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 8h18v5h-6.5v12h-5V13H7z" fill="currentColor"/><rect x="21" y="21" width="4" height="4" fill="#ff5a62"/></svg><span><b>TERRON</b><small>ROBOTICS</small></span></a><p class="muted" style="max-width:34ch;margin-top:var(--sp-05)">${f.tag}</p></div>
+ <div><h5>${f.company}</h5><ul>${["about","technology","news","careers"].map(k=>`<li><a href="#${k}">${n[k]}</a></li>`).join("")}</ul></div>
+ <div><h5>${f.products}</h5><ul>${P.map(p=>`<li><a href="#product-${p.id}">${p.name}</a></li>`).join("")}</ul></div>
+ <div><h5>${f.contact}</h5><ul>${L().contactInfo.map(c=>`<li><span class="muted" style="font-family:var(--font-mono);font-size:.875rem">${c[1]}</span></li>`).join("")}<li><a href="#contact">${L().cta} →</a></li></ul></div></div>
+ <div class="giant" aria-hidden="true">TERRON</div><div class="base"><span class="label">${f.rights}</span><a href="#" class="label" id="totop">${f.top} ↑</a></div></div>`;
+ $("#totop").addEventListener("click",e=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});});
+}
+
+/* ---------------- Terrain canvas (LiDAR-style ridge lines) ---------------- */
+function noise2(){const p=new Uint8Array(512);for(let i=0;i<256;i++)p[i]=i;let s=7;for(let i=255;i>0;i--){s=(s*16807)%2147483647;const j=s%(i+1);[p[i],p[j]]=[p[j],p[i]];}for(let i=0;i<256;i++)p[i+256]=p[i];
+ const g=(h,x,y)=>((h&1)?x:-x)+((h&2)?y:-y);const f=t=>t*t*t*(t*(t*6-15)+10);const lerp=(a,b,t)=>a+t*(b-a);
+ return (x,y)=>{const X=Math.floor(x)&255,Y=Math.floor(y)&255;x-=Math.floor(x);y-=Math.floor(y);const u=f(x),v=f(y);const a=p[X]+Y,b=p[X+1]+Y;return lerp(lerp(g(p[a],x,y),g(p[b],x-1,y),u),lerp(g(p[a+1],x,y-1),g(p[b+1],x-1,y-1),u),v);};}
+const N=noise2();
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const loops=[];
+function terrain(canvas,opts){if(!canvas)return;const ctx=canvas.getContext("2d");let w,h,dpr;const o=Object.assign({lines:46,amp:.22,speed:.035,scan:true,alpha:.55},opts||{});
+ function size(){dpr=Math.min(window.devicePixelRatio||1,2);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+ size();let t0=performance.now();let alive=true;
+ function frame(now){if(!alive)return;if(!canvas.isConnected){alive=false;return;}const t=(now-t0)/1000;ctx.clearRect(0,0,w,h);
+  const top=h*.28,bottom=h*1.02,rows=o.lines;const scanY=top+((t*.12)%1)*(bottom-top);
+  for(let i=0;i<rows;i++){const k=i/(rows-1);const y0=top+Math.pow(k,1.6)*(bottom-top);const persp=.35+k*1.1;
+   ctx.beginPath();const step=Math.max(6,w/160);
+   for(let x=-10;x<=w+10;x+=step){const nx=(x-w/2)/(w*.5)/persp;const n=N(nx*1.6+3,i*.09-t*o.speed)+.5*N(nx*4,i*.2-t*o.speed*2);
+    const ridge=Math.exp(-Math.pow((x/w-.68)*2.2,2));const y=y0-(n*.6+ridge*.9)*h*o.amp*persp*(.4+k);x===-10?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+   const near=o.scan?Math.max(0,1-Math.abs(y0-scanY)/(h*.05)):0;
+   ctx.strokeStyle=near>0.02?`rgba(255,90,98,${.25+near*.75})`:`rgba(236,236,238,${(.08+k*.5)*o.alpha})`;ctx.lineWidth=near>.02?1.4:1;ctx.stroke();}
+  if(!reduce)requestAnimationFrame(frame);}
+ requestAnimationFrame(frame);loops.push({size});}
+window.addEventListener("resize",()=>loops.forEach(l=>l.size()));
+
+/* ---------------- Behaviours ---------------- */
+function bindExplorer(){const ex=$("#explorer");if(!ex)return;let cur=P[0].id;ex.innerHTML=explorerBody(cur);
+ $$('[role="tab"]').forEach(b=>b.addEventListener("click",()=>{cur=b.dataset.p;$$('[role="tab"]').forEach(x=>x.setAttribute("aria-selected",String(x===b)));ex.innerHTML=explorerBody(cur);}));}
+function bindForm(){const f=$("#cform");if(!f)return;f.addEventListener("submit",e=>{e.preventDefault();let ok=true;
+ [["f-name",v=>v.trim().length>1],["f-email",v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)]].forEach(([id,fn])=>{const el=$("#"+id),wrap=el.closest(".field");const good=fn(el.value);wrap.classList.toggle("invalid",!good);if(!good&&ok){el.focus();ok=false;}});
+ if(ok){$("#f-ok").hidden=false;$("#f-ok").scrollIntoView({block:"nearest",behavior:"smooth"});}});}
+function bindExpand(){const sec=$("#expand");if(!sec)return;const fr=$("#xframe"),big=$("#xbig"),cap=$("#xcap"),ticks=$$(".expand-ticks i");const data=L().expand;let last=-1;
+ function on(){if(!sec.isConnected){window.removeEventListener("scroll",on);return;}const r=sec.getBoundingClientRect();const total=r.height-window.innerHeight;const p=Math.min(1,Math.max(0,-r.top/total));
+  const g=Math.min(1,p/.35);const ix=(1-g)*22,iy=(1-g)*18;fr.style.clipPath=`inset(${iy}% ${ix}% ${iy}% ${ix}%)`;
+  const idx=Math.min(data.length-1,Math.floor(Math.max(0,p-.05)/.95*data.length));if(idx!==last){last=idx;big.textContent=data[idx][0];cap.textContent=data[idx][1];ticks.forEach((t,i)=>t.classList.toggle("on",i<=idx));}}
+ window.addEventListener("scroll",on,{passive:true});on();}
+function bindCounters(){if(reduce||!("IntersectionObserver" in window))return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const raw=e.target.dataset.count;const m=raw.match(/[\d\s,]+/);if(!m)return;const target=parseInt(m[0].replace(/[\s,]/g,""),10);const pre=raw.slice(0,m.index),post=raw.slice(m.index+m[0].length);const fmt=n=>raw.includes(",")?n.toLocaleString("en-US"):(target>=1000?n.toLocaleString("uk-UA").replace(/ /g," "):String(n));const st=performance.now(),D=1400;
+ (function tick(now){const k=Math.min(1,(now-st)/D),v=Math.round(target*(1-Math.pow(1-k,3)));e.target.textContent=pre+(target===2022?String(Math.round(2000+22*(1-Math.pow(1-k,3)))):fmt(v))+post;if(k<1)requestAnimationFrame(tick);else e.target.textContent=raw;})(st);}),{threshold:.5});$$("[data-count]").forEach(el=>io.observe(el));}
+
+/* ---------------- Hero background video ----------------
+   Priority: HERO_MP4 (self-hosted file, most reliable: autoplay+mute+loop everywhere) → HERO_EMBED (DVIDS iframe).
+   Artifact preview runs in a sandboxed frame that blocks third-party iframes; there the terrain animation stays. */
+const HERO_MP4="media/hero.mp4"; const HERO_POSTER="media/poster.jpg";
+const HERO_EMBED="https://www.dvidshub.net/video/embed/1002625";
+function heroVideo(){const box=$("#heroVideo");if(!box||reduce)return;
+ if(HERO_MP4){const v=document.createElement("video");Object.assign(v,{src:HERO_MP4,poster:HERO_POSTER,autoplay:true,muted:true,loop:true,playsInline:true,preload:"auto"});v.setAttribute("muted","");v.setAttribute("playsinline","");
+  v.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover";v.addEventListener("loadeddata",()=>box.classList.add("on"),{once:true});box.appendChild(v);v.play().catch(()=>{});return;}
+ if(!HERO_EMBED||window.top!==window.self)return;
+ const f=document.createElement("iframe");f.src=HERO_EMBED+"?autoplay=1&mute=1&muted=1&loop=1&controls=0";f.title="";f.tabIndex=-1;f.allow="autoplay; encrypted-media";
+ f.addEventListener("load",()=>setTimeout(()=>box.classList.add("on"),1200));box.appendChild(f);}
+
+/* ---------------- Router ---------------- */
+function render(scroll){const r=current();const app=$("#app");
+ app.innerHTML=r.startsWith("product-")?productPage(r.slice(8)):pages[r]();
+ renderChrome(r);
+ terrain($("#terrain"));heroVideo();terrain($("#xcanvas"),{lines:60,amp:.3,speed:.06,alpha:.8});$$(".ph-canvas").forEach(c=>terrain(c,{lines:28,amp:.18,scan:false,alpha:.6}));
+ bindExplorer();bindForm();bindExpand();bindCounters();
+ const t={home:"Terron Robotics",products:L().nav.products,technology:L().nav.technology,about:L().nav.about,news:L().nav.news,careers:L().nav.careers,contact:L().nav.contact};
+ document.title=(r.startsWith("product-")?r.slice(8).toUpperCase():t[r])+(r==="home"?"":" · Terron Robotics");
+ if(scroll)window.scrollTo(0,0);closeMenu();}
+window.addEventListener("hashchange",()=>render(true));
+
+/* language */
+$$(".lang button").forEach(b=>b.addEventListener("click",()=>{if(lang===b.dataset.lang)return;lang=b.dataset.lang;try{localStorage.setItem("terron-lang",lang);}catch(e){}const y=window.scrollY;render(false);window.scrollTo(0,y);}));
+/* mobile menu */
+const burger=$("#burger"),mnav=$("#mnav");
+function closeMenu(){mnav.hidden=true;burger.setAttribute("aria-expanded","false");}
+burger.addEventListener("click",()=>{const open=mnav.hidden;mnav.hidden=!open;burger.setAttribute("aria-expanded",String(open));});
+mnav.addEventListener("click",e=>{if(e.target.closest("a"))closeMenu();});
+
+render(false);
+})();
+</script>
