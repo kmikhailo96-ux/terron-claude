@@ -370,6 +370,29 @@ p{text-wrap:pretty}
   :root:not(.motion-on) *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Homepage information architecture refresh — scoped to new home sections */
+.home-note{margin:var(--sp-05) 0 var(--sp-03)}
+.home-actions{margin-top:var(--sp-07)}
+.home-explorer{margin-top:var(--sp-10);border-top:1px solid var(--cds-border-subtle-01);padding-top:var(--sp-07)}
+.home-explorer>.h3{margin-bottom:var(--sp-06)}
+.home-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:var(--sp-05)}
+.home-info-card{min-width:0;border:1px solid var(--cds-border-subtle-01);padding:var(--sp-07);background:var(--cds-layer-01)}
+.home-info-card p{margin:var(--sp-04) 0 0;max-width:46ch}
+.home-link{display:block;text-decoration:none;transition:background-color .15s}
+.home-link:hover{background:var(--cds-layer-02)}
+.home-link>span{display:block;margin-top:var(--sp-06);color:var(--brand-red-text)}
+.home-link svg{width:18px;height:18px}
+.home-faq{border-top:1px solid var(--cds-border-strong-01)}
+.home-faq details{border-bottom:1px solid var(--cds-border-strong-01)}
+.home-faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-05);padding:var(--sp-06) 0;cursor:pointer;font-size:clamp(1rem,2vw,1.25rem);font-weight:500}
+.home-faq summary::-webkit-details-marker{display:none}
+.home-faq summary>span{width:22px;height:22px;flex:none;display:grid;place-items:center;font-family:var(--font-mono);color:var(--brand-red-text)}
+.home-faq summary>span::before{content:"+"}
+.home-faq details[open] summary>span::before{content:"−"}
+.home-faq details>p{margin:0 0 var(--sp-06);max-width:75ch}
+@media(min-width:1056px){.home-tech .facility{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -619,21 +642,41 @@ function stats(){const e=L().expand;return `<div class="stats">${e.map(s=>`<div 
 
 function pageHead(title,lead,crumb){return `<section class="phead"><canvas class="ph-canvas" style="position:absolute;inset:0;width:100%;height:100%;opacity:.45"></canvas><div class="wrap" style="position:relative"><div class="crumbs"><a href="#home">Terron</a> / ${crumb||title}</div><h1 class="h1">${title}</h1>${lead?`<p class="lead" style="margin-top:var(--sp-06);max-width:52ch">${lead}</p>`:""}</div></section>`;}
 
+const HOME_COPY={"uk":{"headline":"Роботи беруть<br>ризик на себе","heroLead":"Розробляємо та виробляємо наземні роботизовані комплекси для військової логістики, евакуації поранених та інженерних завдань.","heroCTA":"Переглянути комплекси","aboutLabel":"Про компанію","aboutTitle":"Українська інженерна команда","aboutLead":"TERRON ROBOTICS — українська MilTech-компанія. Розробляємо наземну робототехніку та зосереджуємося на захисті людського життя.","numbers":"Показники концептуального проєкту","productsLabel":"Продукція","productsTitle":"П’ять наземних платформ","productsLead":"Ознайомтеся з модельним рядом та призначенням кожної платформи. Детальні характеристики в цьому концепті умовні.","explore":"Детальніше про моделі","techLabel":"Технології та виробництво","techTitle":"Від розробки до випробувань","techLead":"У концепції компанії інженерна команда, власне виробництво та випробувальна база об’єднані в єдиний цикл.","qualityLabel":"Якість і документація","qualityTitle":"Документація та відповідність","qualityLead":"На демонстраційному сайті немає підтверджених сертифікатів чи протоколів випробувань.","quality":[["Технічна документація","Підлягає перевірці та погодженню перед публікацією."],["Випробування й сертифікація","Публікуватимуться лише за наявності підтверджених матеріалів."]],"partnerLabel":"Співпраця","partnerTitle":"Партнерство","partnerLead":"Партнерські напрями та контакти будуть опубліковані після підтвердження. У цьому концепті немає переліку реальних партнерів.","serviceLabel":"Сервіс і підтримка","serviceTitle":"Підтримка протягом експлуатації","serviceLead":"Сервісна підтримка — один із напрямів, передбачених концепцією компанії. Конкретні умови гарантії та обслуговування потребують погодження.","service":[["Обслуговування та ремонт","Гарантійний і післягарантійний сервіс."],["Запасні частини","Інформація про комплектуючі та їх наявність."],["Навчання","Підтримка операторів і технічних фахівців."]],"additional":"Додаткова інформація","additionalTitle":"Новини та кар’єра","news":"Новини компанії","newsLead":"Переглянути демонстраційний розділ новин.","careers":"Кар’єра","careersLead":"Ознайомитися з прикладами вакансій.","faqTitle":"Поширені запитання","faq":[["Що таке TERRON ROBOTICS?","Це концептуальний проєкт українського виробника наземної робототехніки."],["Чи є характеристики моделей підтвердженими?","Ні. Технічні характеристики на цьому сайті є концептуальними й не є документацією виробника."],["Де знайти сертифікати та протоколи випробувань?","Підтверджені документи наразі не опубліковано."],["Які напрями сервісу передбачено?","Концепція включає обслуговування, ремонт, запасні частини та навчання. Умови не є комерційною пропозицією."],["Чи працює форма звернення?","Форма демонстраційна. Вона не надсилає повідомлення до пошти або CRM."]],"contactLead":"Цей розділ демонструє структуру контактної інформації та форми звернення. Повідомлення не надсилаються."},"en":{"headline":"Robots take<br>the risk","heroLead":"We design and manufacture unmanned ground vehicles for military logistics, casualty evacuation and engineering tasks.","heroCTA":"Explore vehicles","aboutLabel":"About us","aboutTitle":"Ukrainian engineering team","aboutLead":"TERRON ROBOTICS is a Ukrainian MilTech company concept focused on ground robotics and protecting human life.","numbers":"Concept project figures","productsLabel":"Products","productsTitle":"Five ground platforms","productsLead":"Explore the model range and the purpose of each platform. Detailed specifications in this concept are illustrative.","explore":"Explore the models","techLabel":"Technology & manufacturing","techTitle":"From design to testing","techLead":"The company concept brings engineering, in-house manufacturing and testing together in one development cycle.","qualityLabel":"Quality & documentation","qualityTitle":"Documentation and compliance","qualityLead":"Verified certificates and test reports are not published on this demonstration website.","quality":[["Technical documentation","Subject to verification and approval before publication."],["Testing and certification","Only verified materials will be published when available."]],"partnerLabel":"Collaboration","partnerTitle":"Partnerships","partnerLead":"Partnership information will be published once confirmed. This concept does not list real partners.","serviceLabel":"Service & support","serviceTitle":"Support throughout the service life","serviceLead":"Service support is part of the company concept. Specific warranty and service terms remain subject to confirmation.","service":[["Maintenance and repair","Warranty and post-warranty service."],["Spare parts","Information on components and availability."],["Training","Support for operators and technical specialists."]],"additional":"Additional information","additionalTitle":"News & careers","news":"Company news","newsLead":"Explore the demonstration news section.","careers":"Careers","careersLead":"Explore example vacancies.","faqTitle":"Frequently asked questions","faq":[["What is TERRON ROBOTICS?","It is a concept project for a Ukrainian ground robotics manufacturer."],["Are the model specifications verified?","No. Specifications on this site are conceptual and do not constitute manufacturer documentation."],["Where can I find certificates and test reports?","Verified documents have not been published."],["What service areas are planned?","The concept includes maintenance, repair, spare parts and training. These are not commercial terms."],["Does the contact form work?","It is a demo. It does not send messages to email or a CRM."]],"contactLead":"This section demonstrates the contact information and enquiry form layout. Messages are not sent."}};
+function homeCopy(){return HOME_COPY[lang];}
+
+function homeAbout(){const c=homeCopy();return `<section class="sec home-about" id="home-about"><div class="wrap">${secHead(c.aboutLabel,c.aboutTitle,c.aboutLead,"EST. 2022")}<p class="label home-note">${c.numbers}</p>${stats()}<div class="btn-row home-actions"><a class="btn btn-ghost" href="#about">${L().nav.about} ${ARROW}</a></div></div></section>`;}
+
+function homePlatforms(){const c=homeCopy();return `<section class="sec home-platforms" id="lineup"><div class="wrap">${secHead(c.productsLabel,c.productsTitle,c.productsLead,"05 / "+(lang==="uk"?"МОДЕЛЕЙ":"MODELS"))}${cardsGrid()}<div class="home-explorer"><h3 class="h3">${c.explore}</h3><div class="tabs" role="tablist">${P.map((p,i)=>`<button role="tab" type="button" aria-selected="${i===0}" data-p="${p.id}">${p.name}</button>`).join("")}</div><div class="explorer" id="explorer"></div></div></div></section>`;}
+
+function homeTechnology(){const c=homeCopy();return `<section class="sec paper home-tech" id="home-technology"><div class="wrap">${secHead(c.techLabel,c.techTitle,c.techLead)}<div class="facility">${L().fac.slice(0,3).map(f=>`<div class="fac rv"><h3 class="h3">${f[1]}</h3><p class="home-note">${f[2]}</p></div>`).join("")}</div><div class="btn-row home-actions"><a class="btn btn-ghost" href="#technology">${L().nav.technology} ${ARROW}</a></div></div></section>`;}
+
+function homeInfoCards(items){return `<div class="home-info-grid">${items.map(x=>`<div class="home-info-card rv"><h3 class="h3">${x[0]}</h3><p class="muted">${x[1]}</p></div>`).join("")}</div>`;}
+
+function homeQuality(){const c=homeCopy();return `<section class="sec" id="home-quality"><div class="wrap">${secHead(c.qualityLabel,c.qualityTitle,c.qualityLead)}${homeInfoCards(c.quality)}</div></section>`;}
+
+function homePartners(){const c=homeCopy();return `<section class="sec" id="home-partners" style="padding-top:0"><div class="wrap">${secHead(c.partnerLabel,c.partnerTitle,c.partnerLead)}</div></section>`;}
+
+function homeService(){const c=homeCopy();return `<section class="sec" id="home-service"><div class="wrap">${secHead(c.serviceLabel,c.serviceTitle,c.serviceLead)}${homeInfoCards(c.service)}</div></section>`;}
+
+function homeAdditional(){const c=homeCopy();return `<section class="sec" id="home-additional" style="padding-top:0"><div class="wrap">${secHead(c.additional,c.additionalTitle,"")}<div class="home-info-grid">${[[c.news,c.newsLead,"#news"],[c.careers,c.careersLead,"#careers"]].map(x=>`<a class="home-info-card home-link rv" href="${x[2]}"><h3 class="h3">${x[0]}</h3><p class="muted">${x[1]}</p><span aria-hidden="true">${ARROW}</span></a>`).join("")}</div></div></section>`;}
+
+function homeFaq(){const c=homeCopy();return `<section class="sec" id="home-faq"><div class="wrap">${secHead("FAQ",c.faqTitle,"")}<div class="home-faq">${c.faq.map(x=>`<details><summary>${x[0]}<span aria-hidden="true"></span></summary><p class="muted">${x[1]}</p></details>`).join("")}</div></div></section>`;}
+
+function homeContact(){const c=homeCopy();return contactSec(true).replace(L().contactLead,c.contactLead);}
+
 /* ---------------- Pages ---------------- */
 const pages={
- home(){const l=L();return `
+ home(){const l=L(),c=homeCopy();return `
  <section class="hero"><canvas id="terrain" aria-hidden="true"></canvas><div class="hero-video" id="heroVideo" aria-hidden="true"></div><button class="vctl" id="vctl" type="button" hidden></button>
   <div class="wrap"><div class="hero-grid">
    <span class="label" style="color:var(--cds-text-primary)">${l.heroEyebrow}</span>
-   <h1 class="display">${l.heroTitle}</h1>
+   <h1 class="display">${c.headline}</h1>
    <div class="hero-foot">
-    <p class="lead" style="color:#d0d0d2">${l.heroLead}</p>
-    <div class="telemetry"><div><span class="dot"></span>${l.tel[0]}: <b>${l.tel[1]}</b></div><div>${l.tel[2]}: <b>${l.tel[3]}</b></div><div>${l.tel[4]}: <b>${l.tel[5]}</b></div></div>
-    <div class="btn-row"><a class="btn btn-primary" href="#products">${l.heroBtn1} ${ARROW}</a><a class="btn btn-ghost" href="#contact">${l.heroBtn2} ${ARROW}</a></div>
+    <p class="lead" style="color:#d0d0d2">${c.heroLead}</p>
+    <div class="btn-row"><a class="btn btn-primary" href="#products">${c.heroCTA} ${ARROW}</a><a class="btn btn-ghost" href="#contact">${l.heroBtn2} ${ARROW}</a></div>
    </div></div></div></section>
- <section class="sec"><div class="wrap"><div class="rule idx"><span class="label">${lang==="uk"?"Місія":"Mission"}</span><span class="label">EST. 2022</span></div><p class="manifesto rv">${l.manifesto}</p></div></section>
- ${reduce?`<section class="sec" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="wrap">${stats()}</div></section>`:`<section class="expand" id="expand" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="expand-stick"><div class="expand-frame" id="xframe"><canvas id="xcanvas" aria-hidden="true"></canvas></div><ul class="sr">${l.expand.map(x=>`<li>${x[0]} ${x[1]}</li>`).join("")}</ul><div class="expand-num" aria-hidden="true"><div class="big" id="xbig">${l.expand[0][0]}</div><div class="cap" id="xcap">${l.expand[0][1]}</div></div><div class="expand-ticks">${l.expand.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div></section>`}
- ${lineup()}${explorer()}${apps()}${advantages()}${facility()}${newsSec()}${careersBand()}${contactSec(true)}`;},
+ ${homeAbout()}${homePlatforms()}${apps()}${advantages()}${homeTechnology()}${homeQuality()}${homePartners()}${homeService()}${homeAdditional()}${homeFaq()}${homeContact()}`;},
 
  products(){return pageHead(L().nav.products,L().lineupLead)+`<section class="sec"><div class="wrap">${cardsGrid()}</div></section>`+explorer()+apps()+careersBand().replace(/careers/g,"careers");},
 
