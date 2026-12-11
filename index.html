@@ -118,7 +118,13 @@ p{text-wrap:pretty}
 .burger span{display:block;width:18px;height:1.5px;background:var(--cds-text-primary);margin:4px auto}
 .mnav{position:fixed;inset:0;z-index:49;background:var(--cds-background);padding-top:calc(env(safe-area-inset-top,0px) + 96px);display:flex;flex-direction:column}
 .mnav a{font-family:var(--font-display);font-size:2rem;font-weight:700;text-transform:uppercase;text-decoration:none;padding:12px 0;border-bottom:1px solid var(--cds-border-subtle-01)}
-@media (max-width:1055px){.nav{display:none}.burger{display:block}}
+.hdr-cta{white-space:nowrap;min-height:44px;gap:var(--sp-05);flex-shrink:0}
+.hdr-right{flex-shrink:0}
+.nav a{white-space:nowrap}
+.mnav{overflow-y:auto;overscroll-behavior:contain}
+.mnav-actions{margin-top:var(--sp-07)}
+.mnav .mnav-actions .btn{font-family:var(--font-body);font-size:1rem;font-weight:500;text-transform:none;border:0;padding:0 var(--sp-05);width:fit-content;max-width:100%}
+@media (max-width:1179px){.nav{display:none}.burger{display:block}.hdr-cta{display:none}}
 
 /* ---------- Hero ---------- */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;padding-block:140px var(--sp-10)}
@@ -409,6 +415,7 @@ p{text-wrap:pretty}
         <button type="button" data-lang="uk" aria-pressed="true">UA</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
+      <a class="btn btn-primary hdr-cta" id="hdr-cta" href="#contact">Надіслати запит</a>
       <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
@@ -702,8 +709,11 @@ function productPage(id){const p=P.find(x=>x.id===id),d=L().products[id],i=P.ind
 
 /* ---------------- Chrome (nav/footer) ---------------- */
 function renderChrome(r){const n=L().nav;const active=r.startsWith("product-")?"products":r;
- const links=routes.map(k=>`<a href="#${k}" ${k===active?'aria-current="page"':""}>${n[k]}</a>`).join("");
- $("#nav").innerHTML=links; $("#mnav").innerHTML=links;
+ const navKeys=["products","about","news","careers","contact"];
+ const labels=lang==="uk"?{products:"Продукція",about:"Про компанію"}:{products:"Products",about:"About us"};
+ const links=navKeys.map(k=>`<a href="#${k}" ${k===active?'aria-current="page"':""}>${labels[k]||n[k]}</a>`).join("");
+ $("#nav").innerHTML=links; $("#mnav").innerHTML=links+`<div class="mnav-actions"><a class="btn btn-primary" href="#contact">${L().heroBtn2} ${ARROW}</a></div>`;
+ $("#hdr-cta").innerHTML=L().heroBtn2+" "+ARROW;
  $$(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
  document.documentElement.lang=lang==="uk"?"uk":"en";$("#skip").textContent=L().skip;$("#burger").setAttribute("aria-label",L().menu);
  const f=L().ftr;
