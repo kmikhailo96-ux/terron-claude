@@ -451,7 +451,14 @@ p{text-wrap:pretty}
 /* Numbers captions: larger, light, readable over the animation */
 .expand-num .cap{font-family:var(--font-body);font-weight:500;font-size:clamp(1.125rem,1.6vw,1.5rem);letter-spacing:0;text-transform:none;color:#f4f4f4;margin-top:var(--sp-07);text-shadow:0 0 24px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.8)}
 .expand-num .cap::first-letter{text-transform:uppercase}
-.expand-num .big,.expand-num .cap{will-change:transform,opacity,filter}
+/* Progress ring around the figure, filled by scroll */
+.expand-ring{position:absolute;z-index:1;left:50%;top:50%;width:min(68vh,78vw);height:min(68vh,78vw);transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
+.expand-ring line{stroke:rgba(255,255,255,.22);stroke-width:.18;vector-effect:non-scaling-stroke}
+.expand-ring .ring-marks line{stroke:rgba(255,255,255,.75);stroke-width:1.2}
+.ring-track{fill:none;stroke:rgba(255,255,255,.06);stroke-width:.25}
+.ring-prog{fill:none;stroke:var(--brand-red-text);stroke-width:.7;stroke-dasharray:1 1;stroke-dashoffset:1}
+.expand-num .big,.expand-num .cap{will-change:transform,opacity}
+.expand-num .big{font-size:clamp(3rem,min(8vw,13vh),8rem)}
 </style>
 </head>
 <body>
@@ -737,7 +744,7 @@ const pages={
     <div class="btn-row"><a class="btn btn-primary" href="#products">${c.heroCTA} ${ARROW}</a></div>
    </div></div></div></section>
   <section class="sec"><div class="wrap"><div class="rule idx"><span class="label">${lang==="uk"?"Місія":"Mission"}</span><span class="label">EST. 2022</span></div><div class="mission"><p class="manifesto mission-a scrub">${l.manifesto}</p></div></div></section>
- ${reduce?`<section class="sec" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="wrap">${stats()}</div></section>`:`<section class="expand" id="expand" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="expand-stick"><div class="expand-frame" id="xframe"><canvas id="xcanvas" aria-hidden="true"></canvas></div><ul class="sr">${l.expand.map(x=>`<li>${x[0]} ${x[1]}</li>`).join("")}</ul><div class="expand-num" aria-hidden="true"><div class="big" id="xbig">${l.expand[0][0]}</div><div class="cap" id="xcap">${l.expand[0][1]}</div></div><div class="expand-ticks">${l.expand.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div></section>`}
+ ${reduce?`<section class="sec" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="wrap">${stats()}</div></section>`:`<section class="expand" id="expand" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="expand-stick"><div class="expand-frame" id="xframe"><canvas id="xcanvas" aria-hidden="true"></canvas></div><ul class="sr">${l.expand.map(x=>`<li>${x[0]} ${x[1]}</li>`).join("")}</ul><svg class="expand-ring" viewBox="0 0 100 100" aria-hidden="true"><g class="ring-ticks">${Array.from({length:120},(_,i)=>{const a=i*3*Math.PI/180,r1=46.6,r2=i%10===0?44.6:45.6;return `<line x1="${(50+Math.sin(a)*r1).toFixed(2)}" y1="${(50-Math.cos(a)*r1).toFixed(2)}" x2="${(50+Math.sin(a)*r2).toFixed(2)}" y2="${(50-Math.cos(a)*r2).toFixed(2)}"/>`;}).join("")}</g><g class="ring-marks"><line x1="50" y1="0.6" x2="50" y2="6.5"/><line x1="99.4" y1="50" x2="93.5" y2="50"/><line x1="50" y1="99.4" x2="50" y2="93.5"/><line x1="0.6" y1="50" x2="6.5" y2="50"/></g><circle class="ring-track" cx="50" cy="50" r="48.5"/><circle id="xring" class="ring-prog" cx="50" cy="50" r="48.5" pathLength="1" transform="rotate(-90 50 50)"/></svg><div class="expand-num" aria-hidden="true"><div class="big" id="xbig">${l.expand[0][0]}</div><div class="cap" id="xcap">${l.expand[0][1]}</div></div><div class="expand-ticks">${l.expand.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div></section>`}
  ${homePlatforms()}${apps()}${advantages()}${homeTechnology()}${homeQuality()}${homePartners()}${homeService()}${homeAdditional()}${homeFaq()}${homeContact()}`;},
 
  products(){return pageHead(L().nav.products,L().lineupLead)+`<section class="sec"><div class="wrap">${cardsGrid()}</div></section>`+explorer()+apps()+careersBand().replace(/careers/g,"careers");},
@@ -815,15 +822,10 @@ function bindForm(){const f=$("#cform");if(!f)return;f.addEventListener("submit"
    a meshing gear train and a track sprocket with dimension lines. It turns slowly on its own,
    follows the scroll, and gets a short push on every step change. */
 const BP={p:0,step:0};
-/* Smooth value change: the old value drifts up and blurs out, the new one settles in from below. */
-function swapText(el,txt){if(el.textContent===txt&&!el._swap)return;el._tok=(el._tok||0)+1;const tok=el._tok;
- if(!motion||!el.animate){el.textContent=txt;return;}
- (el._anim||[]).forEach(an=>an.cancel());
- const out=el.animate([{opacity:1,transform:"translateY(0)",filter:"blur(0)"},{opacity:0,transform:"translateY(-0.12em)",filter:"blur(6px)"}],{duration:260,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
- el._anim=[out];el._swap=true;
- out.onfinish=()=>{if(tok!==el._tok)return;el.textContent=txt;
-  const inn=el.animate([{opacity:0,transform:"translateY(0.16em)",filter:"blur(6px)"},{opacity:1,transform:"translateY(0)",filter:"blur(0)"}],{duration:620,easing:"cubic-bezier(.16,1,.3,1)",fill:"forwards"});
-  el._anim=[inn];inn.onfinish=()=>{if(tok===el._tok)el._swap=false;};};}
+/* Value change like an instrument readout: the new value replaces the old one at once,
+   then settles in from slightly below with a short fade. Nothing else on screen moves. */
+function swapText(el,txt,dur=360){if(el.textContent===txt)return;el.textContent=txt;if(!motion||!el.animate)return;
+ if(el._anim)el._anim.cancel();el._anim=el.animate([{opacity:.25,transform:"translateY(.09em)"},{opacity:1,transform:"translateY(0)"}],{duration:dur,easing:"cubic-bezier(.22,1,.36,1)"});}
 function blueprint(cv){if(!cv)return;const ctx=cv.getContext("2d");let w=0,h=0,dpr=1,hl=1,raf=0,last=performance.now(),vis=true,ang=0,par=0;
  const bg=document.createElement("canvas"),bctx=bg.getContext("2d");
  const ink=a=>`rgba(236,236,240,${a})`,red=a=>`rgba(255,90,98,${a})`,MONO="'IBM Plex Mono',ui-monospace,monospace";
@@ -877,10 +879,10 @@ function blueprint(cv){if(!cv)return;const ctx=cv.getContext("2d");let w=0,h=0,d
  const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!raf){last=performance.now();raf=requestAnimationFrame(draw);}}):null;if(io)io.observe(cv);
  window.addEventListener("scroll",()=>{if(!raf&&vis)raf=requestAnimationFrame(draw);},{passive:true});
  raf=requestAnimationFrame(draw);}
-function bindExpand(){const sec=$("#expand");if(!sec)return;const fr=$("#xframe"),big=$("#xbig"),cap=$("#xcap"),ticks=$$(".expand-ticks i");const data=L().expand;let last=-1;
+function bindExpand(){const sec=$("#expand");if(!sec)return;const ring=$("#xring"),fr=$("#xframe"),big=$("#xbig"),cap=$("#xcap"),ticks=$$(".expand-ticks i");const data=L().expand;let last=-1;
  function on(){if(!sec.isConnected){window.removeEventListener("scroll",on);return;}const r=sec.getBoundingClientRect();const total=r.height-window.innerHeight;const p=Math.min(1,Math.max(0,-r.top/total));
-  BP.p=p;const g=Math.min(1,p/.35);const bx=window.innerWidth<672?6:22,by=window.innerWidth<672?22:18;const ix=(1-g)*bx,iy=(1-g)*by;fr.style.clipPath=`inset(${iy}% ${ix}% ${iy}% ${ix}%)`;
-  const idx=Math.min(data.length-1,Math.floor(Math.max(0,p-.05)/.95*data.length));if(idx!==last){last=idx;BP.step=idx;swapText(big,data[idx][0]);swapText(cap,data[idx][1]);ticks.forEach((t,i)=>t.classList.toggle("on",i<=idx));}}
+  BP.p=p;if(ring)ring.style.strokeDashoffset=(1-p).toFixed(4);const g=Math.min(1,p/.35);const bx=window.innerWidth<672?6:22,by=window.innerWidth<672?22:18;const ix=(1-g)*bx,iy=(1-g)*by;fr.style.clipPath=`inset(${iy}% ${ix}% ${iy}% ${ix}%)`;
+  const idx=Math.min(data.length-1,Math.floor(Math.max(0,p-.05)/.95*data.length));if(idx!==last){last=idx;BP.step=idx;swapText(big,data[idx][0]);swapText(cap,data[idx][1],300);ticks.forEach((t,i)=>t.classList.toggle("on",i<=idx));}}
  window.addEventListener("scroll",on,{passive:true});on();}
 let motion=!reduce;try{const m=localStorage.getItem("terron-motion");if(m==="on")motion=true;else if(m==="off")motion=false;}catch(e){}
 const motionIO=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("anim",e.isIntersecting)),{rootMargin:"80px"}):null;
