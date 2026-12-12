@@ -446,7 +446,7 @@ p{text-wrap:pretty}
 #terrain{display:none}
 .hero-video{opacity:1;transition:none;background:#0b0b0c url(media/poster.jpg) center/cover no-repeat}
 /* Company in numbers: pinned wireframe section */
-.proc{position:relative;height:420vh;height:420svh;background:#0d0d0e}
+.proc{position:relative;height:420vh;height:420svh;background:var(--cds-background)}
 .proc-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .proc-grid{position:absolute;inset:0;pointer-events:none;
  background-image:linear-gradient(to right,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.07) 1px,transparent 1px);
@@ -461,7 +461,7 @@ p{text-wrap:pretty}
 .proc-title{font-family:var(--font-body);font-weight:500;font-size:clamp(1.4rem,2.4vw,2.4rem);line-height:1.05;margin:0}
 .proc-dash{color:var(--brand-red-text)}
 .proc-svg{width:100%;height:100%;min-height:0;overflow:visible}
-.proc-svg polygon{fill:#0d0d0e;stroke:rgba(255,255,255,.86);stroke-width:.55;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.proc-svg polygon{fill:var(--cds-background);stroke:rgba(255,255,255,.86);stroke-width:.55;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .proc-svg line{stroke:rgba(255,255,255,.5);stroke-width:.5;vector-effect:non-scaling-stroke}
 .proc-svg .p-deco{fill:none}
 .proc-svg .p-part.on polygon{stroke:var(--brand-red-text)}
@@ -846,7 +846,7 @@ function bindForm(){const f=$("#cform");if(!f)return;f.addEventListener("submit"
 const PROC_TXT={uk:{title:"Компанія<br>в цифрах",parts:["Корпус","Модуль керування","Гусеничний рушій","Модульна платформа"]},
  en:{title:"Company<br>in numbers",parts:["Hull","Control module","Track drive","Modular payload deck"]}};
 function procSection(){const l=L(),t=PROC_TXT[lang]||PROC_TXT.uk,n=l.expand.length;
- return `<section class="proc" id="proc" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="proc-stick"><div class="proc-grid" aria-hidden="true"></div>
+ return `<section class="proc" id="proc" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="proc-stick">
  <ul class="sr">${l.expand.map(x=>`<li>${x[0]} ${x[1]}</li>`).join("")}</ul>
  <div class="proc-in" aria-hidden="true">
   <div class="proc-step"><span class="proc-idx" id="pIdx">01</span><span class="proc-dots">${l.expand.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</span></div>
