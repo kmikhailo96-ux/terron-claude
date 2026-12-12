@@ -154,7 +154,7 @@ p{text-wrap:pretty}
 .hero .wrap{position:relative;z-index:2;width:100%}
 @media (min-width:1056px){
   .hero{padding-bottom:clamp(96px,14vh,160px)}
-  .hero .wrap{margin-left:max(0px,calc((100% - var(--maxw)) / 2 - 48px))}
+  .hero .wrap{max-width:none;margin-left:0;padding-left:clamp(24px,2.5vw,40px);padding-right:clamp(32px,4vw,72px)}
 }
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-07)}
 .hero h1{font-size:var(--fs-display);margin:var(--sp-05) 0 0}
