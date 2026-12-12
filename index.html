@@ -432,6 +432,13 @@ p{text-wrap:pretty}
   .nav a{font-size:1rem}
   .lang button{font-size:1rem}
 }
+/* Hero CTA: right edge aligned with the right edge of the headline */
+@media (min-width:1056px){
+  .hero-grid{width:fit-content;max-width:100%}
+  .hero-foot{contain:inline-size;grid-template-columns:minmax(0,1fr) auto}
+  .hero-foot .lead{max-width:44ch}
+  .hero-foot .btn-row{justify-self:end}
+}
 </style>
 </head>
 <body>
