@@ -447,8 +447,6 @@ p{text-wrap:pretty}
 .hero-video{opacity:1;transition:none;background:#0b0b0c url(media/poster.jpg) center/cover no-repeat}
 /* Company in numbers: blueprint background, same tone as the mission section */
 .expand{height:300vh;margin-top:clamp(120px,22vh,280px);background:var(--cds-background)}
-.expand-frame,.expand-frame{clip-path:none;background:transparent}
-.expand-frame::after{display:none}
 .expand-frame canvas{-webkit-mask-image:radial-gradient(ellipse 70% 65% at 50% 50%,rgba(0,0,0,.35) 0%,#000 45%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 70% 65% at 50% 50%,rgba(0,0,0,.35) 0%,#000 45%,#000 72%,transparent 100%)}
 </style>
 </head>
@@ -857,7 +855,7 @@ function blueprint(cv){if(!cv)return;const ctx=cv.getContext("2d");let w=0,h=0,d
  raf=requestAnimationFrame(draw);}
 function bindExpand(){const sec=$("#expand");if(!sec)return;const fr=$("#xframe"),big=$("#xbig"),cap=$("#xcap"),ticks=$$(".expand-ticks i");const data=L().expand;let last=-1;
  function on(){if(!sec.isConnected){window.removeEventListener("scroll",on);return;}const r=sec.getBoundingClientRect();const total=r.height-window.innerHeight;const p=Math.min(1,Math.max(0,-r.top/total));
-  BP.p=p;
+  BP.p=p;const g=Math.min(1,p/.35);const bx=window.innerWidth<672?6:22,by=window.innerWidth<672?22:18;const ix=(1-g)*bx,iy=(1-g)*by;fr.style.clipPath=`inset(${iy}% ${ix}% ${iy}% ${ix}%)`;
   const idx=Math.min(data.length-1,Math.floor(Math.max(0,p-.05)/.95*data.length));if(idx!==last){last=idx;BP.step=idx;BP.kick=1;countTo(big,data[idx][0]);cap.textContent=data[idx][1];ticks.forEach((t,i)=>t.classList.toggle("on",i<=idx));}}
  window.addEventListener("scroll",on,{passive:true});on();}
 let motion=!reduce;try{const m=localStorage.getItem("terron-motion");if(m==="on")motion=true;else if(m==="off")motion=false;}catch(e){}
