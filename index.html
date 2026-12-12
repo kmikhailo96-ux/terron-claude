@@ -458,7 +458,9 @@ p{text-wrap:pretty}
 .proc-dots{display:flex;gap:10px}
 .proc-dots i{width:7px;height:7px;border:1px solid rgba(255,255,255,.7);border-radius:50%;transition:background .3s,border-color .3s}
 .proc-dots i.on{background:var(--brand-red-text);border-color:var(--brand-red-text)}
-.proc-title{font-family:var(--font-body);font-weight:500;font-size:clamp(1.4rem,2.4vw,2.4rem);line-height:1.05;margin:0}
+.proc-title{font-family:var(--font-body);font-weight:500;font-size:clamp(1.75rem,3.4vw,3.4rem);line-height:1.05;margin:0;max-width:16ch}
+#pTitle{display:inline-block}
+#pTitle::first-letter{text-transform:uppercase}
 .proc-dash{color:var(--brand-red-text)}
 .proc-svg{width:100%;height:100%;min-height:0;overflow:visible}
 .proc-svg polygon{fill:var(--cds-background);stroke:rgba(255,255,255,.86);stroke-width:.55;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -476,10 +478,10 @@ p{text-wrap:pretty}
 @media (min-width:1056px){
  .proc-in{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr) auto;column-gap:var(--sp-07);row-gap:0}
  .proc-step{grid-column:1 / span 3;grid-row:1;flex-direction:column;align-items:flex-start;gap:var(--sp-05)}
- .proc-title{grid-column:4 / span 3;grid-row:1;text-align:right}
+ .proc-title{grid-column:3 / span 5;grid-row:1;text-align:left;position:relative;z-index:2}
  .proc-svg{grid-column:4 / span 9;grid-row:1 / span 3;align-self:stretch;height:100%;margin-top:-2vh}
  .proc-cap{grid-column:1 / span 3;grid-row:2;align-self:end;margin-bottom:var(--sp-09)}
- .proc-big{grid-column:4 / span 9;grid-row:3;position:relative;z-index:2}
+ .proc-big{grid-column:3 / span 8;grid-row:3;position:relative;z-index:2}
 }
 </style>
 </head>
@@ -850,12 +852,11 @@ function procSection(){const l=L(),t=PROC_TXT[lang]||PROC_TXT.uk,n=l.expand.leng
  <ul class="sr">${l.expand.map(x=>`<li>${x[0]} ${x[1]}</li>`).join("")}</ul>
  <div class="proc-in" aria-hidden="true">
   <div class="proc-step"><span class="proc-idx" id="pIdx">01</span><span class="proc-dots">${l.expand.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</span></div>
-  <h2 class="proc-title"><span class="proc-dash">—</span> ${t.title}</h2>
+  <h2 class="proc-title"><span class="proc-dash">—</span> <span id="pTitle">${l.expand[0][1]}</span></h2>
   <svg class="proc-svg" id="pSvg" viewBox="-135 -150 285 235" preserveAspectRatio="xMidYMid meet"></svg>
-  <p class="proc-cap" id="pCap">${l.expand[0][1]}</p>
   <div class="proc-big" id="pBig">${l.expand[0][0]}</div>
  </div></div></section>`;}
-function bindProc(){const sec=$("#proc");if(!sec)return;const svg=$("#pSvg"),bigEl=$("#pBig"),capEl=$("#pCap"),idxEl=$("#pIdx"),dots=$$(".proc-dots i");
+function bindProc(){const sec=$("#proc");if(!sec)return;const svg=$("#pSvg"),bigEl=$("#pBig"),capEl=$("#pTitle"),idxEl=$("#pIdx"),dots=$$(".proc-dots i");
  const data=L().expand,names=(PROC_TXT[lang]||PROC_TXT.uk).parts,NS="http://www.w3.org/2000/svg";
  const C=.866,S=.5,pr=(x,y,z)=>[(x-y)*C,(x+y)*S-z];
  /* prism: 2D profile in the x–z plane extruded along y from y0 to y1 */
