@@ -445,19 +445,6 @@ p{text-wrap:pretty}
 /* Hero: no intro animation. Video layer visible at once, poster frame shown until the video decodes */
 #terrain{display:none}
 .hero-video{opacity:1;transition:none;background:#0b0b0c url(media/poster.jpg) center/cover no-repeat}
-/* Mission pinned stage */
-.mstage{position:relative;height:260vh;height:260svh;margin-top:calc(-1 * var(--sp-10))}
-.mstick{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;overflow:hidden}
-.mgrid{display:grid}
-.mgrid .mpart{grid-area:1 / 1;align-self:center}
-.mpart .mw{display:inline-block;white-space:nowrap}
-.m1 .mw{opacity:0;will-change:opacity}
-.m2 .mc{opacity:0}
-.mstage.static{height:auto;margin-top:0}
-.mstage.static .mstick{position:static;height:auto;display:block;overflow:visible}
-.mstage.static .mgrid{gap:var(--sp-06)}
-.mstage.static .mpart{grid-area:auto}
-.mstage.static .m1 .mw,.mstage.static .m2 .mc{opacity:1}
 </style>
 </head>
 <body>
@@ -497,8 +484,7 @@ uk:{
   heroLead:"Проєктуємо та виробляємо НРК для логістики, евакуації, інженерних і рятувальних робіт. Наша місія: захищати людське життя за допомогою робототехніки.",
   motionStop:"Зупинити анімацію",motionStart:"Увімкнути анімацію",skip:"Перейти до змісту",menu:"Меню",heroBtn1:"Модельний ряд",heroBtn2:"Надіслати запит",
   tel:["Статус","виробництво активне","Модельний ряд","5 платформ","Виготовлено","1 500+ комплексів"],
-  manifesto:'<strong>Ми — українська MilTech-компанія, яка виробляє наземні роботизовані комплекси</strong>',
-  manifesto2:'<strong>для виконання широкого спектра військових завдань.</strong>',
+  manifesto:'<strong>Ми — українська MilTech-компанія, яка виробляє наземні роботизовані комплекси для виконання широкого спектра військових завдань.</strong>',
   expand:[["2022","на ринку з"],["180+","інженерів, техніків і операторів"],["1 500+","виготовлених комплексів"],["5","продуктових моделей"]],
   lineupLabel:"Модельний ряд",lineupTitle:"П’ять платформ. Одна інженерна школа.",lineupLead:"Колісні та гусеничні НРК на спільній модульній архітектурі: однакові вузли, зв’язок і система керування на кожній машині.",
   explorerLabel:"Технічні характеристики",explorerTitle:"Зміна задач. Зміна місцевості. Одна екосистема.",
@@ -557,8 +543,7 @@ en:{
   heroLead:"We design and build UGVs for logistics, casualty evacuation, engineering and rescue work. Our mission: protecting human life through robotics.",
   motionStop:"Stop animation",motionStart:"Play animation",skip:"Skip to content",menu:"Menu",heroBtn1:"See the lineup",heroBtn2:"Send a request",
   tel:["Status","production active","Lineup","5 platforms","Built","1,500+ units"],
-  manifesto:'<strong>We are a Ukrainian MilTech company that manufactures unmanned ground vehicles</strong>',
-  manifesto2:'<strong>for a wide range of military tasks.</strong>',
+  manifesto:'<strong>We are a Ukrainian MilTech company that manufactures unmanned ground vehicles for a wide range of military tasks.</strong>',
   expand:[["2022","on the market since"],["180+","engineers, technicians and operators"],["1,500+","units built"],["5","product models"]],
   lineupLabel:"Lineup",lineupTitle:"Five platforms. One engineering school.",lineupLead:"Wheeled and tracked UGVs on a shared modular architecture: the same components, comms and control system on every machine.",
   explorerLabel:"Specifications",explorerTitle:"Changing tasks. Changing terrain. One ecosystem.",
@@ -744,7 +729,7 @@ const pages={
     <p class="lead" style="color:#d0d0d2">${c.heroLead}</p>
     <div class="btn-row"><a class="btn btn-primary" href="#products">${c.heroCTA} ${ARROW}</a></div>
    </div></div></div></section>
-  <section class="sec"><div class="wrap"><div class="rule idx"><span class="label">${lang==="uk"?"Місія":"Mission"}</span><span class="label">EST. 2022</span></div></div><div class="mstage" id="mstage"><div class="mstick"><div class="wrap mgrid"><p class="manifesto mpart m1">${l.manifesto}</p><p class="manifesto mpart m2">${l.manifesto2}</p></div></div></div></section>
+  <section class="sec"><div class="wrap"><div class="rule idx"><span class="label">${lang==="uk"?"Місія":"Mission"}</span><span class="label">EST. 2022</span></div><div class="mission"><p class="manifesto mission-a scrub">${l.manifesto}</p></div></div></section>
  ${reduce?`<section class="sec" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="wrap">${stats()}</div></section>`:`<section class="expand" id="expand" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="expand-stick"><div class="expand-frame" id="xframe"><canvas id="xcanvas" aria-hidden="true"></canvas></div><ul class="sr">${l.expand.map(x=>`<li>${x[0]} ${x[1]}</li>`).join("")}</ul><div class="expand-num" aria-hidden="true"><div class="big" id="xbig">${l.expand[0][0]}</div><div class="cap" id="xcap">${l.expand[0][1]}</div></div><div class="expand-ticks">${l.expand.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div></section>`}
  ${homePlatforms()}${apps()}${advantages()}${homeTechnology()}${homeQuality()}${homePartners()}${homeService()}${homeAdditional()}${homeFaq()}${homeContact()}`;},
 
@@ -851,25 +836,6 @@ function heroVideo(){const box=$("#heroVideo");if(!box)return;
 motionPreference.addEventListener("change",heroVideo);
 
 /* ---------------- Router ---------------- */
-/* Mission: two statements on one pinned screen. Statement 1 fades in word by word, then gives way;
-   statement 2 is revealed character by character with a soft gradient edge, all driven by scroll. */
-function splitChars(el){if(el.dataset.split)return;el.dataset.split="1";const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
- nodes.forEach(n=>{const f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(" "));return;}const w=document.createElement("span");w.className="mw";[...t].forEach(ch=>{const c=document.createElement("span");c.className="mc";c.textContent=ch;w.appendChild(c);});f.appendChild(w);});n.replaceWith(f);});}
-function bindMission(){const st=$("#mstage");if(!st)return;const m1=st.querySelector(".m1"),m2=st.querySelector(".m2");
- if(!motion){st.classList.add("static");return;}
- splitChars(m1);splitChars(m2);const w1=[...m1.querySelectorAll(".mw")],c2=[...m2.querySelectorAll(".mc")];
- const cl=(x)=>Math.min(1,Math.max(0,x)),ease=t=>1-Math.pow(1-t,3);let raf=0;
- function frame(){raf=0;if(!st.isConnected){window.removeEventListener("scroll",req);window.removeEventListener("resize",req);return;}
-  const vh=window.innerHeight,r=st.getBoundingClientRect();
-  const enter=cl((vh-r.top)/(vh*.9));                 /* 0..1 while the stage scrolls into view */
-  const p=cl(-r.top/Math.max(1,r.height-vh));          /* 0..1 while pinned */
-  const out=ease(cl((p-.18)/.17));                     /* statement 1 leaves */
-  w1.forEach((w,i)=>{const k=cl(enter*(w1.length+3)-i-1.5);w.style.opacity=(k*(1-out)).toFixed(3);});
-  m1.style.transform=`translateY(${(-24*out).toFixed(1)}px)`;
-  const rev=cl((p-.36)/.5),W=10,pos=rev*(c2.length+W);  /* statement 2 characters, gradient width W */
-  c2.forEach((c,i)=>{c.style.opacity=cl((pos-i)/W).toFixed(3);});}
- function req(){if(!raf)raf=requestAnimationFrame(frame);}
- window.addEventListener("scroll",req,{passive:true});window.addEventListener("resize",req);frame();}
 function bindScrub(){const els=$$(".scrub");if(!els.length)return;
  els.forEach(el=>{if(el.dataset.split)return;el.dataset.split="1";const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
   nodes.forEach(n=>{const f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return;}const sp=document.createElement("span");sp.className="w";sp.textContent=t;f.appendChild(sp);});n.replaceWith(f);});});
@@ -881,7 +847,7 @@ function render(scroll){const r=current();const app=$("#app");
  app.innerHTML=r.startsWith("product-")?productPage(r.slice(8)):pages[r]();
  renderChrome(r);
  heroVideo();terrain($("#xcanvas"),{lines:60,amp:.3,speed:.06,alpha:.8});$$(".ph-canvas").forEach(c=>terrain(c,{lines:28,amp:.18,scan:false,alpha:.6}));
- bindExplorer();bindForm();bindExpand();bindCounters();bindMotion();bindMission();
+ bindExplorer();bindForm();bindExpand();bindCounters();bindMotion();bindScrub();
  const t={home:"Terron Robotics",products:L().nav.products,technology:L().nav.technology,about:L().nav.about,news:L().nav.news,careers:L().nav.careers,contact:L().nav.contact};
  document.title=(r.startsWith("product-")?r.slice(8).toUpperCase():t[r])+(r==="home"?"":" · Terron Robotics");
  if(scroll)window.scrollTo(0,0);closeMenu();}
