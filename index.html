@@ -442,6 +442,9 @@ p{text-wrap:pretty}
 /* Secondary button over video: light blur backdrop so it reads against footage */
 .hdr .btn-ghost,.hero .btn-ghost{background:color-mix(in srgb,var(--cds-background) 40%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .hdr .btn-ghost:hover,.hero .btn-ghost:hover{background:color-mix(in srgb,var(--cds-background) 60%,transparent)}
+/* Hero: no intro animation. Video layer visible at once, poster frame shown until the video decodes */
+#terrain{display:none}
+.hero-video{opacity:1;transition:none;background:#0b0b0c url(media/poster.jpg) center/cover no-repeat}
 </style>
 </head>
 <body>
@@ -845,7 +848,7 @@ function bindScrub(){const els=$$(".scrub");if(!els.length)return;
 function render(scroll){const r=current();const app=$("#app");
  app.innerHTML=r.startsWith("product-")?productPage(r.slice(8)):pages[r]();
  renderChrome(r);
- terrain($("#terrain"));heroVideo();terrain($("#xcanvas"),{lines:60,amp:.3,speed:.06,alpha:.8});$$(".ph-canvas").forEach(c=>terrain(c,{lines:28,amp:.18,scan:false,alpha:.6}));
+ heroVideo();terrain($("#xcanvas"),{lines:60,amp:.3,speed:.06,alpha:.8});$$(".ph-canvas").forEach(c=>terrain(c,{lines:28,amp:.18,scan:false,alpha:.6}));
  bindExplorer();bindForm();bindExpand();bindCounters();bindMotion();bindScrub();
  const t={home:"Terron Robotics",products:L().nav.products,technology:L().nav.technology,about:L().nav.about,news:L().nav.news,careers:L().nav.careers,contact:L().nav.contact};
  document.title=(r.startsWith("product-")?r.slice(8).toUpperCase():t[r])+(r==="home"?"":" · Terron Robotics");
