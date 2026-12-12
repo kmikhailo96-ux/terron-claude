@@ -439,6 +439,9 @@ p{text-wrap:pretty}
   .hero-foot .lead{max-width:44ch}
   .hero-foot .btn-row{justify-self:end}
 }
+/* Secondary button over video: light blur backdrop so it reads against footage */
+.hdr .btn-ghost,.hero .btn-ghost{background:color-mix(in srgb,var(--cds-background) 40%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.hdr .btn-ghost:hover,.hero .btn-ghost:hover{background:color-mix(in srgb,var(--cds-background) 60%,transparent)}
 </style>
 </head>
 <body>
