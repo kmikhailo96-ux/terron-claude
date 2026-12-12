@@ -448,6 +448,9 @@ p{text-wrap:pretty}
 /* Company in numbers: blueprint background, same tone as the mission section */
 .expand{height:300vh;margin-top:clamp(120px,22vh,280px);background:var(--cds-background)}
 .expand-frame canvas{-webkit-mask-image:radial-gradient(ellipse 70% 65% at 50% 50%,rgba(0,0,0,.35) 0%,#000 45%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 70% 65% at 50% 50%,rgba(0,0,0,.35) 0%,#000 45%,#000 72%,transparent 100%)}
+/* Numbers captions: larger, light, readable over the animation */
+.expand-num .cap{font-family:var(--font-body);font-weight:500;font-size:clamp(1.125rem,1.6vw,1.5rem);letter-spacing:0;text-transform:none;color:#f4f4f4;margin-top:var(--sp-07);text-shadow:0 0 24px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.8)}
+.expand-num .cap::first-letter{text-transform:uppercase}
 </style>
 </head>
 <body>
