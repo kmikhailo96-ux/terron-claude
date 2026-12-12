@@ -485,7 +485,6 @@ uk:{
   motionStop:"Зупинити анімацію",motionStart:"Увімкнути анімацію",skip:"Перейти до змісту",menu:"Меню",heroBtn1:"Модельний ряд",heroBtn2:"Надіслати запит",
   tel:["Статус","виробництво активне","Модельний ряд","5 платформ","Виготовлено","1 500+ комплексів"],
   manifesto:'<strong>Ми — українська MilTech-компанія, яка виробляє наземні роботизовані комплекси для виконання широкого спектра військових завдань.</strong>',
-  manifesto2:'<strong><em>Головна мета наших виробів — зберігати людські життя.</em></strong>',
   expand:[["2022","на ринку з"],["180+","інженерів, техніків і операторів"],["1 500+","виготовлених комплексів"],["5","продуктових моделей"]],
   lineupLabel:"Модельний ряд",lineupTitle:"П’ять платформ. Одна інженерна школа.",lineupLead:"Колісні та гусеничні НРК на спільній модульній архітектурі: однакові вузли, зв’язок і система керування на кожній машині.",
   explorerLabel:"Технічні характеристики",explorerTitle:"Зміна задач. Зміна місцевості. Одна екосистема.",
@@ -545,7 +544,6 @@ en:{
   motionStop:"Stop animation",motionStart:"Play animation",skip:"Skip to content",menu:"Menu",heroBtn1:"See the lineup",heroBtn2:"Send a request",
   tel:["Status","production active","Lineup","5 platforms","Built","1,500+ units"],
   manifesto:'<strong>We are a Ukrainian MilTech company that manufactures unmanned ground vehicles for a wide range of military tasks.</strong>',
-  manifesto2:'<strong><em>The main purpose of our products is to save human lives.</em></strong>',
   expand:[["2022","on the market since"],["180+","engineers, technicians and operators"],["1,500+","units built"],["5","product models"]],
   lineupLabel:"Lineup",lineupTitle:"Five platforms. One engineering school.",lineupLead:"Wheeled and tracked UGVs on a shared modular architecture: the same components, comms and control system on every machine.",
   explorerLabel:"Specifications",explorerTitle:"Changing tasks. Changing terrain. One ecosystem.",
@@ -731,7 +729,7 @@ const pages={
     <p class="lead" style="color:#d0d0d2">${c.heroLead}</p>
     <div class="btn-row"><a class="btn btn-primary" href="#products">${c.heroCTA} ${ARROW}</a></div>
    </div></div></div></section>
-  <section class="sec"><div class="wrap"><div class="rule idx"><span class="label">${lang==="uk"?"Місія":"Mission"}</span><span class="label">EST. 2022</span></div><div class="mission"><p class="manifesto mission-a scrub">${l.manifesto}</p><p class="manifesto mission-b scrub">${l.manifesto2}</p></div></div></section>
+  <section class="sec"><div class="wrap"><div class="rule idx"><span class="label">${lang==="uk"?"Місія":"Mission"}</span><span class="label">EST. 2022</span></div><div class="mission"><p class="manifesto mission-a scrub">${l.manifesto}</p></div></div></section>
  ${reduce?`<section class="sec" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="wrap">${stats()}</div></section>`:`<section class="expand" id="expand" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="expand-stick"><div class="expand-frame" id="xframe"><canvas id="xcanvas" aria-hidden="true"></canvas></div><ul class="sr">${l.expand.map(x=>`<li>${x[0]} ${x[1]}</li>`).join("")}</ul><div class="expand-num" aria-hidden="true"><div class="big" id="xbig">${l.expand[0][0]}</div><div class="cap" id="xcap">${l.expand[0][1]}</div></div><div class="expand-ticks">${l.expand.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div></section>`}
  ${homePlatforms()}${apps()}${advantages()}${homeTechnology()}${homeQuality()}${homePartners()}${homeService()}${homeAdditional()}${homeFaq()}${homeContact()}`;},
 
