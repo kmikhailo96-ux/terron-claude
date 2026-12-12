@@ -469,15 +469,15 @@ p{text-wrap:pretty}
 .proc-svg polygon,.proc-svg line{transition:stroke .35s}
 .p-call polyline{fill:none;stroke:var(--brand-red-text);stroke-width:.8;vector-effect:non-scaling-stroke}
 .p-call circle{fill:var(--brand-red-text)}
-.p-lbl{font-family:var(--font-mono);font-size:7.5px;letter-spacing:.08em;fill:#fff}
-.proc-cap{font-size:1.25rem;line-height:1.3;max-width:22ch;margin:0;color:var(--cds-text-primary)}
+.p-lbl{font-family:var(--font-mono);font-size:6px;letter-spacing:.08em;fill:#fff}
+.proc-cap{font-size:clamp(1.25rem,1.5vw,1.75rem);line-height:1.3;max-width:22ch;margin:0;color:var(--cds-text-primary)}
 .proc-cap::after{content:"";display:block;width:120px;height:1px;background:rgba(255,255,255,.5);margin-top:var(--sp-05)}
 .proc-big{font-family:var(--font-display);font-weight:800;font-size:clamp(4.5rem,15vw,14rem);line-height:.82;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 @media (min-width:1056px){
  .proc-in{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr) auto;column-gap:var(--sp-07);row-gap:0}
  .proc-step{grid-column:1 / span 3;grid-row:1;flex-direction:column;align-items:flex-start;gap:var(--sp-05)}
  .proc-title{grid-column:4 / span 3;grid-row:1;text-align:right}
- .proc-svg{grid-column:5 / span 8;grid-row:1 / span 3;align-self:stretch;height:calc(100% - 4vh)}
+ .proc-svg{grid-column:4 / span 9;grid-row:1 / span 3;align-self:stretch;height:100%;margin-top:-2vh}
  .proc-cap{grid-column:1 / span 3;grid-row:2;align-self:end;margin-bottom:var(--sp-09)}
  .proc-big{grid-column:4 / span 9;grid-row:3;position:relative;z-index:2}
 }
@@ -851,7 +851,7 @@ function procSection(){const l=L(),t=PROC_TXT[lang]||PROC_TXT.uk,n=l.expand.leng
  <div class="proc-in" aria-hidden="true">
   <div class="proc-step"><span class="proc-idx" id="pIdx">01</span><span class="proc-dots">${l.expand.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</span></div>
   <h2 class="proc-title"><span class="proc-dash">—</span> ${t.title}</h2>
-  <svg class="proc-svg" id="pSvg" viewBox="-160 -215 360 330" preserveAspectRatio="xMidYMid meet"></svg>
+  <svg class="proc-svg" id="pSvg" viewBox="-135 -150 285 235" preserveAspectRatio="xMidYMid meet"></svg>
   <p class="proc-cap" id="pCap">${l.expand[0][1]}</p>
   <div class="proc-big" id="pBig">${l.expand[0][0]}</div>
  </div></div></section>`;}
