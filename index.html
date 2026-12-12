@@ -840,14 +840,14 @@ function blueprint(cv){if(!cv)return;const ctx=cv.getContext("2d");let w=0,h=0,d
   for(let y=-g+sh,i=0;y<h;y+=g/5,i++){const L=i%5===0?14:6;ctx.moveTo(w*.06,y);ctx.lineTo(w*.06+L,y);}ctx.stroke();
   ctx.strokeStyle=INK+".12)";ctx.beginPath();ctx.moveTo(0,h*.12);ctx.lineTo(w,h*.12);ctx.moveTo(w*.06,0);ctx.lineTo(w*.06,h);ctx.stroke();
   /* gear train (right) */
-  const s=Math.min(w,h),R1=s*.17,R2=R1*.55,cx=w*.78,cy=h*.58,c2x=cx-(R1+R2)*.98*Math.cos(.55),c2y=cy-(R1+R2)*.98*Math.sin(.55);
+  const s=Math.min(w,h),R1=s*.17,R2=R1*.55,cx=w*.84,cy=h*.62,c2x=cx-(R1+R2)*.98*Math.cos(.55),c2y=cy-(R1+R2)*.98*Math.sin(.55);
   gear(cx,cy,R1,22,a,INK+".30)",1);gear(c2x,c2y,R2,12,-a*22/12+Math.PI/12,RED+".55)",1.2);
   dim(cx-R1,cy+R1*1.35,cx+R1,cy+R1*1.35,"Ø "+Math.round(R1*2)+" mm",0);
   /* track sprocket with a run of track links (left) */
-  const sx=w*.2,sy=h*.7,sr=s*.11;gear(sx,sy,sr,9,-a*1.6,INK+".26)",1);
+  const sx=w*.16,sy=h*.84,sr=s*.11;gear(sx,sy,sr,9,-a*1.6,INK+".26)",1);
   ctx.strokeStyle=INK+".22)";const pitch=sr*.42,off=((-a*1.6*sr)%pitch+pitch)%pitch;ctx.beginPath();
-  for(let x=sx-off;x<w*.62;x+=pitch){ctx.rect(x,sy-sr-pitch*.18,pitch*.78,pitch*.36);}ctx.stroke();
-  for(let x=sx-off;x<w*.62;x+=pitch){ctx.beginPath();ctx.arc(x+pitch*.39,sy-sr,1.6,0,Math.PI*2);ctx.stroke();}
+  for(let x=sx-off;x<w*.56;x+=pitch){ctx.rect(x,sy-sr-pitch*.18,pitch*.78,pitch*.36);}ctx.stroke();
+  for(let x=sx-off;x<w*.56;x+=pitch){ctx.beginPath();ctx.arc(x+pitch*.39,sy-sr,1.6,0,Math.PI*2);ctx.stroke();}
   dim(sx,sy-sr-pitch*1.2,sx+pitch*4,sy-sr-pitch*1.2,"p "+Math.round(pitch)+"",10);
   /* small sheet label */
   ctx.fillStyle=INK+".35)";ctx.font="10px 'IBM Plex Mono',monospace";ctx.textAlign="left";ctx.fillText("TR-"+String(BP.step+1).padStart(2,"0")+" / SCALE 1:10",w*.06+20,h*.12+28);
