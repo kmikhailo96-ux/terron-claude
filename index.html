@@ -853,7 +853,7 @@ function blueprint(cv){if(!cv)return;const ctx=cv.getContext("2d");let w=0,h=0,d
   const target=BP.p*Math.PI*1.6+BP.step*Math.PI/3+(motion?now*.00004:0);ang=ease(ang,target,.06,dt);par=ease(par,BP.p,.08,dt);
   ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(0,-par*h*.04);ctx.drawImage(bg,0,0,w,h*1.06);ctx.restore();   /* back layer, slow parallax */
   const s=Math.min(w,h);ctx.save();ctx.translate(0,-par*h*.1);                                                     /* mid layer */
-  const rA=s*.34,nA=48,cxA=w*.86,cyA=h*.9,rB=rA*.5,nB=24,thB=-2.35,cxB=cxA+Math.cos(thB)*(rA+rB),cyB=cyA+Math.sin(thB)*(rA+rB),rC=rB*.5,nC=12,thC=-1.55,cxC=cxB+Math.cos(thC)*(rB+rC),cyC=cyB+Math.sin(thC)*(rB+rC);
+  const rA=s*.34,nA=48,cxA=w*.93,cyA=h*.96,rB=rA*.5,nB=24,thB=-2.35,cxB=cxA+Math.cos(thB)*(rA+rB),cyB=cyA+Math.sin(thB)*(rA+rB),rC=rB*.5,nC=12,thC=-1.55,cxC=cxB+Math.cos(thC)*(rB+rC),cyC=cyB+Math.sin(thC)*(rB+rC);
   const aA=ang*.35,aB=-aA*nA/nB+Math.PI/nB+thB*(1+nA/nB),aC=-aB*nB/nC+Math.PI/nC+thC*(1+nB/nC);
   gear(cxA,cyA,rA,nA,aA,ink(.26),{holes:8});gear(cxB,cyB,rB,nB,aB,ink(.34));gear(cxC,cyC,rC,nC,aC,red(.6),{holes:4,lw:hl*1.5});
   cross(cxA,cyA,10,ink(.35),"A");cross(cxB,cyB,8,ink(.35),"B");cross(cxC,cyC,6,red(.6),"C");
