@@ -467,6 +467,19 @@ p{text-wrap:pretty}
 .expand-num .swap-out{position:absolute;left:-100vw;right:-100vw;top:0;text-align:center;white-space:nowrap;pointer-events:none}
 .expand-num .big{white-space:nowrap}
 .ring-prog{transition:none}
+
+/* Home: Technology & R&D (console canvas) */
+.home-tech{position:relative;overflow:hidden;background:#0b0b0c;min-height:min(100svh,920px);display:flex;align-items:center;border-top:1px solid var(--cds-border-subtle-01)}
+.tech-canvas{position:absolute;inset:0;width:100%;height:100%}
+.tech-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,12,.96) 0%,rgba(11,11,12,.82) 34%,rgba(11,11,12,.15) 68%,rgba(11,11,12,0) 100%)}
+.tech-inner{position:relative;width:100%;padding-block:var(--sp-13)}
+.tech-title{max-width:15ch;margin:var(--sp-07) 0 var(--sp-09)}
+.tech-list{list-style:none;margin:0 0 var(--sp-09);padding:0;max-width:34rem;display:grid;gap:var(--sp-06)}
+.tech-list li{display:grid;grid-template-columns:44px 1fr;gap:var(--sp-05);padding-top:var(--sp-05);border-top:1px solid rgba(255,255,255,.14)}
+.tech-n{font-family:var(--font-mono);font-size:.8rem;color:var(--brand-red-text);padding-top:4px}
+.tech-list h3{font-family:var(--font-display);font-size:1.25rem;margin:0 0 4px;text-transform:uppercase;letter-spacing:.01em}
+.tech-list p{margin:0;color:var(--cds-text-secondary);line-height:1.5}
+@media (max-width:760px){.tech-shade{background:linear-gradient(180deg,rgba(11,11,12,.55),rgba(11,11,12,.92) 45%)}}
 </style>
 </head>
 <body>
@@ -725,7 +738,8 @@ function homeAbout(){const c=homeCopy();return `<section class="sec home-about" 
 function homePlatforms(){const c=homeCopy();return `<section class="sec home-platforms" id="lineup"><div class="wrap">${secHead(c.productsLabel,c.productsTitle,c.productsLead,"05 / "+(lang==="uk"?"МОДЕЛЕЙ":"MODELS"))}${cardsGrid()}</div></section>`;}
 function homeOverview(){const uk=lang==="uk";return `<section class="sec home-overview" id="home-overview"><div class="wrap">${secHead(L().explorerLabel,L().explorerTitle,uk?"Технічне рішення під кожне завдання: від логістики на передовій до евакуації поранених і рятувальних місій.":"A technical answer to every task: from front-line logistics to casualty evacuation and rescue missions.")}<div class="tabs" role="tablist">${P.map((p,i)=>`<button role="tab" type="button" aria-selected="${i===0}" data-p="${p.id}">${p.name}</button>`).join("")}</div><div class="explorer" id="explorer"></div></div></section>`;}
 
-function homeTechnology(){const c=homeCopy();return `<section class="sec paper home-tech" id="home-technology"><div class="wrap">${secHead(c.techLabel,c.techTitle,c.techLead)}<div class="facility">${L().fac.slice(0,3).map(f=>`<div class="fac rv"><h3 class="h3">${f[1]}</h3><p class="home-note">${f[2]}</p></div>`).join("")}</div><div class="btn-row home-actions"><a class="btn btn-ghost" href="#technology">${L().nav.technology} ${ARROW}</a></div></div></section>`;}
+function homeTechnology(){const uk=lang==="uk";const items=uk?[["Керування в реальному часі","Відео, телеметрія та навігація на одному екрані оператора."],["Автономний рух","Планування маршруту за точками та круїз-контроль."],["Стійкий зв’язок","Mesh-ретрансляція і failsafe-логіка, коли сигнал слабне."]]:[["Real-time control","Video, telemetry and navigation on one operator screen."],["Autonomous movement","Waypoint route planning and cruise control."],["Resilient link","Mesh relay and failsafe logic when the signal fades."]];
+ return `<section class="home-tech" id="home-technology"><canvas class="tech-canvas" id="techCanvas" aria-hidden="true"></canvas><div class="tech-shade" aria-hidden="true"></div><div class="wrap tech-inner"><div class="rule idx rv"><span class="label">${uk?"Технології та R&D":"Technology & R&D"}</span><span class="label">TRN / OS</span></div><h2 class="h2 tech-title rv">${uk?"Автономність, що знімає навантаження з оператора":"Autonomy that takes the load off the operator"}</h2><ul class="tech-list">${items.map((x,i)=>`<li class="rv"><span class="tech-n">0${i+1}</span><div><h3>${x[0]}</h3><p>${x[1]}</p></div></li>`).join("")}</ul><div class="btn-row"><a class="btn btn-ghost" href="#technology">${uk?"Як це працює":"How it works"} ${ARROW}</a></div></div></section>`;}
 
 function homeInfoCards(items){return `<div class="home-info-grid">${items.map(x=>`<div class="home-info-card rv"><h3 class="h3">${x[0]}</h3><p class="muted">${x[1]}</p></div>`).join("")}</div>`;}
 
@@ -917,6 +931,37 @@ function bindCounters(){if(reduce||!("IntersectionObserver" in window))return;co
    Artifact preview runs in a sandboxed frame that blocks third-party iframes; there the terrain animation stays. */
 const HERO_MP4="media/hero.mp4"; const HERO_POSTER="media/poster.jpg";
 const HERO_EMBED="https://www.dvidshub.net/video/embed/1002625";
+
+function techConsole(cv){if(!cv)return;const ctx=cv.getContext("2d");let w=0,h=0,dpr=1,t0=performance.now(),raf=0,vis=false;
+ const ink=a=>`rgba(236,236,240,${a})`,red=a=>`rgba(255,90,98,${a})`,MONO="'IBM Plex Mono',ui-monospace,monospace";
+ const W=[[.52,.78],[.6,.6],[.71,.64],[.77,.44],[.69,.3],[.84,.2]];
+ const rnd=(i)=>{const x=Math.sin(i*127.1)*43758.5;return x-Math.floor(x);};
+ function size(){dpr=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();w=r.width;h=r.height;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+ function P(i){return [W[i][0]*w,W[i][1]*h];}
+ function pathPt(u){const n=W.length-1,f=Math.min(n-1e-6,u*n),i=Math.floor(f),k=f-i,a=P(i),b=P(i+1);return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];}
+ function draw(t){ctx.clearRect(0,0,w,h);
+  const g=40;ctx.lineWidth=1;ctx.strokeStyle=ink(.05);ctx.beginPath();for(let x=(w%g)/2;x<w;x+=g){ctx.moveTo(x,0);ctx.lineTo(x,h);}for(let y=(h%g)/2;y<h;y+=g){ctx.moveTo(0,y);ctx.lineTo(w,y);}ctx.stroke();
+  // contour lines
+  for(let c=0;c<9;c++){ctx.beginPath();const cx=w*.72,cy=h*.5,rx=w*(.06+c*.035),ry=h*(.08+c*.05);for(let a=0;a<=Math.PI*2+.01;a+=.08){const n=1+.12*Math.sin(a*3+c)+.06*Math.sin(a*5-c*.7);const x=cx+Math.cos(a)*rx*n,y=cy+Math.sin(a)*ry*n;a?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.strokeStyle=ink(c%3===0?.11:.06);ctx.stroke();}
+  // planned route
+  const cyc=14000,u=((t/cyc)%1),prog=Math.min(1,u*1.25);
+  ctx.setLineDash([6,6]);ctx.strokeStyle=ink(.35);ctx.beginPath();W.forEach((_,i)=>{const p=P(i);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=red(.9);ctx.lineWidth=2;ctx.beginPath();const steps=60;for(let s=0;s<=steps*prog;s++){const p=pathPt(s/steps);s?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();ctx.lineWidth=1;
+  ctx.font=`11px ${MONO}`;W.forEach((_,i)=>{const p=P(i);ctx.strokeStyle=ink(.7);ctx.strokeRect(p[0]-5,p[1]-5,10,10);ctx.fillStyle=ink(.55);ctx.fillText("WP"+String(i+1).padStart(2,"0"),p[0]+10,p[1]-8);});
+  const r=pathPt(prog);ctx.fillStyle=red(1);ctx.beginPath();ctx.arc(r[0],r[1],5,0,7);ctx.fill();
+  const pulse=(t/1600)%1;ctx.strokeStyle=red(.6*(1-pulse));ctx.beginPath();ctx.arc(r[0],r[1],6+pulse*26,0,7);ctx.stroke();
+  // link radius
+  ctx.strokeStyle=ink(.12);ctx.setLineDash([2,5]);ctx.beginPath();ctx.arc(P(0)[0],P(0)[1],Math.min(w,h)*.42,Math.PI*1.1,Math.PI*1.95);ctx.stroke();ctx.setLineDash([]);
+  // telemetry panel
+  const bx=w-250,by=h*.62;if(w>760){ctx.fillStyle="rgba(15,15,16,.78)";ctx.fillRect(bx,by,210,118);ctx.strokeStyle=ink(.2);ctx.strokeRect(bx+.5,by+.5,210,118);
+   const spd=(9+3*Math.sin(t/900)).toFixed(1),bat=Math.round(86-u*9),lnk=Math.round(92+5*Math.sin(t/1300));
+   [["MODE","AUTO / WP"],["SPD",spd+" KM/H"],["BAT",bat+" %"],["LINK",lnk+" % MESH"],["ETA",String(Math.round((1-prog)*14)).padStart(2,"0")+" MIN"]].forEach((row,i)=>{ctx.fillStyle=ink(.45);ctx.fillText(row[0],bx+14,by+24+i*19);ctx.fillStyle=i===0?red(1):ink(.9);ctx.fillText(row[1],bx+80,by+24+i*19);});}
+  // corner brackets
+  ctx.strokeStyle=ink(.35);const m=24,L=18;[[m,m,1,1],[w-m,m,-1,1],[m,h-m,1,-1],[w-m,h-m,-1,-1]].forEach(([x,y,sx,sy])=>{ctx.beginPath();ctx.moveTo(x,y+L*sy);ctx.lineTo(x,y);ctx.lineTo(x+L*sx,y);ctx.stroke();});
+ }
+ function loop(now){draw(now-t0);if(vis&&!motionPreference.matches)raf=requestAnimationFrame(loop);}
+ size();draw(9000);addEventListener("resize",()=>{size();draw(performance.now()-t0);});
+ new IntersectionObserver(es=>{vis=es[0].isIntersecting;cancelAnimationFrame(raf);if(vis&&!motionPreference.matches)raf=requestAnimationFrame(loop);else draw(9000);}).observe(cv);}
 function heroVideo(){const box=$("#heroVideo");if(!box)return;
  box.querySelector("video")?.pause();
  box.replaceChildren();
@@ -941,7 +986,7 @@ function bindScrub(){const els=$$(".scrub");if(!els.length)return;
 function render(scroll){const r=current();const app=$("#app");
  app.innerHTML=r.startsWith("product-")?productPage(r.slice(8)):pages[r]();
  renderChrome(r);
- heroVideo();blueprint($("#xcanvas"));$$(".ph-canvas").forEach(c=>terrain(c,{lines:28,amp:.18,scan:false,alpha:.6}));
+ heroVideo();blueprint($("#xcanvas"));techConsole($("#techCanvas"));$$(".ph-canvas").forEach(c=>terrain(c,{lines:28,amp:.18,scan:false,alpha:.6}));
  bindExplorer();bindForm();bindExpand();bindCounters();bindMotion();bindScrub();
  const t={home:"Terron Robotics",products:L().nav.products,technology:L().nav.technology,about:L().nav.about,news:L().nav.news,careers:L().nav.careers,contact:L().nav.contact};
  document.title=(r.startsWith("product-")?r.slice(8).toUpperCase():t[r])+(r==="home"?"":" · Terron Robotics");
