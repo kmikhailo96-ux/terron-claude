@@ -408,6 +408,8 @@ p{text-wrap:pretty}
 .home-actions{margin-top:var(--sp-07)}
 .home-explorer{margin-top:var(--sp-10);border-top:1px solid var(--cds-border-subtle-01);padding-top:var(--sp-07)}
 .home-explorer>.h3{margin-bottom:var(--sp-06)}
+.home-overview{padding-top:0}
+.home-overview .tabs{margin-top:var(--sp-02)}
 .home-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:var(--sp-05)}
 .home-info-card{min-width:0;border:1px solid var(--cds-border-subtle-01);padding:var(--sp-07);background:var(--cds-layer-01)}
 .home-info-card p{margin:var(--sp-04) 0 0;max-width:46ch}
@@ -720,7 +722,8 @@ function homeCopy(){return HOME_COPY[lang];}
 
 function homeAbout(){const c=homeCopy();return `<section class="sec home-about" id="home-about"><div class="wrap">${secHead(c.aboutLabel,c.aboutTitle,c.aboutLead,"EST. 2022")}<p class="label home-note">${c.numbers}</p>${stats()}<div class="btn-row home-actions"><a class="btn btn-ghost" href="#about">${L().nav.about} ${ARROW}</a></div></div></section>`;}
 
-function homePlatforms(){const c=homeCopy();return `<section class="sec home-platforms" id="lineup"><div class="wrap">${secHead(c.productsLabel,c.productsTitle,c.productsLead,"05 / "+(lang==="uk"?"МОДЕЛЕЙ":"MODELS"))}${cardsGrid()}<div class="home-explorer"><h3 class="h3">${c.explore}</h3><div class="tabs" role="tablist">${P.map((p,i)=>`<button role="tab" type="button" aria-selected="${i===0}" data-p="${p.id}">${p.name}</button>`).join("")}</div><div class="explorer" id="explorer"></div></div></div></section>`;}
+function homePlatforms(){const c=homeCopy();return `<section class="sec home-platforms" id="lineup"><div class="wrap">${secHead(c.productsLabel,c.productsTitle,c.productsLead,"05 / "+(lang==="uk"?"МОДЕЛЕЙ":"MODELS"))}${cardsGrid()}</div></section>`;}
+function homeOverview(){const uk=lang==="uk";return `<section class="sec home-overview" id="home-overview"><div class="wrap">${secHead(L().explorerLabel,L().explorerTitle,uk?"Технічне рішення під кожне завдання: від логістики на передовій до евакуації поранених і рятувальних місій.":"A technical answer to every task: from front-line logistics to casualty evacuation and rescue missions.")}<div class="tabs" role="tablist">${P.map((p,i)=>`<button role="tab" type="button" aria-selected="${i===0}" data-p="${p.id}">${p.name}</button>`).join("")}</div><div class="explorer" id="explorer"></div></div></section>`;}
 
 function homeTechnology(){const c=homeCopy();return `<section class="sec paper home-tech" id="home-technology"><div class="wrap">${secHead(c.techLabel,c.techTitle,c.techLead)}<div class="facility">${L().fac.slice(0,3).map(f=>`<div class="fac rv"><h3 class="h3">${f[1]}</h3><p class="home-note">${f[2]}</p></div>`).join("")}</div><div class="btn-row home-actions"><a class="btn btn-ghost" href="#technology">${L().nav.technology} ${ARROW}</a></div></div></section>`;}
 
@@ -751,7 +754,7 @@ const pages={
    </div></div></div></section>
   <section class="sec"><div class="wrap"><div class="rule idx"><span class="label">${lang==="uk"?"Місія":"Mission"}</span><span class="label">EST. 2022</span></div><div class="mission"><p class="manifesto mission-a scrub">${l.manifesto}</p></div></div></section>
  ${reduce?`<section class="sec" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="wrap">${stats()}</div></section>`:`<section class="expand" id="expand" aria-label="${lang==="uk"?"Компанія в цифрах":"Company in numbers"}"><div class="expand-stick"><div class="expand-frame" id="xframe"><canvas id="xcanvas" aria-hidden="true"></canvas></div><ul class="sr">${l.expand.map(x=>`<li>${x[0]} ${x[1]}</li>`).join("")}</ul><svg class="expand-ring" viewBox="0 0 100 100" aria-hidden="true"><g class="ring-ticks">${Array.from({length:120},(_,i)=>{const a=i*3*Math.PI/180,r1=46.6,r2=i%10===0?44.6:45.6;return `<line x1="${(50+Math.sin(a)*r1).toFixed(2)}" y1="${(50-Math.cos(a)*r1).toFixed(2)}" x2="${(50+Math.sin(a)*r2).toFixed(2)}" y2="${(50-Math.cos(a)*r2).toFixed(2)}"/>`;}).join("")}</g><g class="ring-marks"><line x1="50" y1="0.6" x2="50" y2="6.5"/><line x1="99.4" y1="50" x2="93.5" y2="50"/><line x1="50" y1="99.4" x2="50" y2="93.5"/><line x1="0.6" y1="50" x2="6.5" y2="50"/></g><circle class="ring-track" cx="50" cy="50" r="48.5"/><circle id="xring" class="ring-prog" cx="50" cy="50" r="48.5" pathLength="1" transform="rotate(-90 50 50)"/></svg><div class="expand-num" aria-hidden="true"><div class="big" id="xbig">${l.expand[0][0]}</div><div class="cap" id="xcap">${l.expand[0][1]}</div></div><div class="expand-ticks">${l.expand.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div></section>`}
- ${homePlatforms()}${homeTechnology()}${homeService()}${homePartners()}${homeFaq()}${homeContact()}`;},
+ ${homePlatforms()}${homeOverview()}${homeTechnology()}${homeService()}${homePartners()}${homeFaq()}${homeContact()}`;},
 
  products(){return pageHead(L().nav.products,L().lineupLead)+`<section class="sec"><div class="wrap">${cardsGrid()}</div></section>`+explorer()+apps()+careersBand().replace(/careers/g,"careers");},
 
