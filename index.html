@@ -480,6 +480,23 @@ p{text-wrap:pretty}
 .tech-list h3{font-family:var(--font-display);font-size:1.25rem;margin:0 0 4px;text-transform:uppercase;letter-spacing:.01em}
 .tech-list p{margin:0;color:var(--cds-text-secondary);line-height:1.5}
 @media (max-width:760px){.tech-shade{background:linear-gradient(180deg,rgba(11,11,12,.55),rgba(11,11,12,.92) 45%)}}
+
+/* Home: Service & Support (framed video) */
+.home-service .svc-frame{position:relative;margin-top:var(--sp-07);aspect-ratio:16/8;min-height:520px;background:#0b0b0c url(media/service.jpg) center/cover no-repeat;overflow:visible}
+.svc-media,.svc-media video,.svc-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.svc-media{overflow:hidden;filter:grayscale(.85) contrast(1.05) brightness(.8)}
+.svc-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,11,12,.95) 0%,rgba(11,11,12,.55) 38%,rgba(11,11,12,.1) 70%)}
+.svc-c{position:absolute;width:22px;height:22px;border:0 solid var(--cds-text-primary);z-index:2}
+.svc-c.tl{top:-10px;left:-10px;border-top-width:2px;border-left-width:2px}.svc-c.tr{top:-10px;right:-10px;border-top-width:2px;border-right-width:2px}
+.svc-c.bl{bottom:-10px;left:-10px;border-bottom-width:2px;border-left-width:2px}.svc-c.br{bottom:-10px;right:-10px;border-bottom-width:2px;border-right-width:2px}
+.svc-body{position:absolute;inset:auto 0 0 0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--sp-09);align-items:end;padding:var(--sp-09)}
+.svc-head .h2{margin:0 0 var(--sp-05)}.svc-head .lead{color:#d0d0d2;max-width:38ch}
+.svc-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-05)}
+.svc-list li{display:grid;grid-template-columns:36px 1fr;gap:var(--sp-04);align-items:start;padding-top:var(--sp-04);border-top:1px solid rgba(255,255,255,.18)}
+.svc-list svg{width:24px;height:24px;fill:none;stroke:var(--cds-text-primary);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;margin-top:2px}
+.svc-list h3{margin:0 0 2px;font-family:var(--font-display);font-size:1.05rem;text-transform:uppercase}
+.svc-list p{margin:0;color:var(--cds-text-secondary);font-size:.95rem}
+@media (max-width:900px){.home-service .svc-frame{aspect-ratio:auto;min-height:0;background:none}.svc-media{position:relative;inset:auto;aspect-ratio:16/10;background:#0b0b0c url(media/service.jpg) center/cover}.svc-shade{display:none}.svc-body{position:relative;grid-template-columns:1fr;padding:var(--sp-07) 0 0;gap:var(--sp-07)}}
 </style>
 </head>
 <body>
@@ -747,7 +764,8 @@ function homeQuality(){const c=homeCopy();return `<section class="sec" id="home-
 
 function homePartners(){const c=homeCopy();return `<section class="sec" id="home-partners" style="padding-top:0"><div class="wrap">${secHead(c.partnerLabel,c.partnerTitle,c.partnerLead)}</div></section>`;}
 
-function homeService(){const c=homeCopy();return `<section class="sec" id="home-service"><div class="wrap">${secHead(c.serviceLabel,c.serviceTitle,c.serviceLead)}${homeInfoCards(c.service)}</div></section>`;}
+function homeService(){const c=homeCopy(),uk=lang==="uk";const ic=['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>'];
+ return `<section class="sec home-service" id="home-service"><div class="wrap"><div class="rule idx rv"><span class="label">${c.serviceLabel}</span><span class="label">24 / 7</span></div><div class="svc-frame rv"><i class="svc-c tl"></i><i class="svc-c tr"></i><i class="svc-c bl"></i><i class="svc-c br"></i><div class="svc-media" id="svcMedia" aria-hidden="true"></div><div class="svc-shade" aria-hidden="true"></div><div class="svc-body"><div class="svc-head"><h2 class="h2">${uk?"Повний супровід":"Full lifecycle support"}</h2><p class="lead">${uk?"Сервіс, який тримає техніку в строю: від навчання екіпажу до ремонту в польових умовах.":"Service that keeps every platform in the field: from crew training to field repairs."}</p></div><ul class="svc-list">${c.service.map((x,i)=>`<li>${ic[i]||ic[0]}<div><h3>${x[0]}</h3><p>${x[1]}</p></div></li>`).join("")}</ul></div></div></div></section>`;}
 
 function homeAdditional(){const c=homeCopy();return `<section class="sec" id="home-additional" style="padding-top:0"><div class="wrap">${secHead(c.additional,c.additionalTitle,"")}<div class="home-info-grid">${[[c.news,c.newsLead,"#news"],[c.careers,c.careersLead,"#careers"]].map(x=>`<a class="home-info-card home-link rv" href="${x[2]}"><h3 class="h3">${x[0]}</h3><p class="muted">${x[1]}</p><span aria-hidden="true">${ARROW}</span></a>`).join("")}</div></div></section>`;}
 
@@ -962,6 +980,10 @@ function techConsole(cv){if(!cv)return;const ctx=cv.getContext("2d");let w=0,h=0
  function loop(now){draw(now-t0);if(vis&&!motionPreference.matches)raf=requestAnimationFrame(loop);}
  size();draw(9000);addEventListener("resize",()=>{size();draw(performance.now()-t0);});
  new IntersectionObserver(es=>{vis=es[0].isIntersecting;cancelAnimationFrame(raf);if(vis&&!motionPreference.matches)raf=requestAnimationFrame(loop);else draw(9000);}).observe(cv);}
+
+function serviceVideo(){const box=$("#svcMedia");if(!box)return;box.replaceChildren();if(motionPreference.matches)return;
+ const v=document.createElement("video");Object.assign(v,{src:"media/service.mp4",poster:"media/service.jpg",muted:true,loop:true,playsInline:true,preload:"none"});v.setAttribute("muted","");v.setAttribute("playsinline","");box.appendChild(v);
+ new IntersectionObserver(es=>{es[0].isIntersecting?v.play().catch(()=>{}):v.pause();},{rootMargin:"200px"}).observe(box);}
 function heroVideo(){const box=$("#heroVideo");if(!box)return;
  box.querySelector("video")?.pause();
  box.replaceChildren();
@@ -986,7 +1008,7 @@ function bindScrub(){const els=$$(".scrub");if(!els.length)return;
 function render(scroll){const r=current();const app=$("#app");
  app.innerHTML=r.startsWith("product-")?productPage(r.slice(8)):pages[r]();
  renderChrome(r);
- heroVideo();blueprint($("#xcanvas"));techConsole($("#techCanvas"));$$(".ph-canvas").forEach(c=>terrain(c,{lines:28,amp:.18,scan:false,alpha:.6}));
+ heroVideo();blueprint($("#xcanvas"));techConsole($("#techCanvas"));serviceVideo();$$(".ph-canvas").forEach(c=>terrain(c,{lines:28,amp:.18,scan:false,alpha:.6}));
  bindExplorer();bindForm();bindExpand();bindCounters();bindMotion();bindScrub();
  const t={home:"Terron Robotics",products:L().nav.products,technology:L().nav.technology,about:L().nav.about,news:L().nav.news,careers:L().nav.careers,contact:L().nav.contact};
  document.title=(r.startsWith("product-")?r.slice(8).toUpperCase():t[r])+(r==="home"?"":" · Terron Robotics");
