@@ -497,6 +497,25 @@ p{text-wrap:pretty}
 .svc-list h3{margin:0 0 2px;font-family:var(--font-display);font-size:1.05rem;text-transform:uppercase}
 .svc-list p{margin:0;color:var(--cds-text-secondary);font-size:.95rem}
 @media (max-width:900px){.home-service .svc-frame{aspect-ratio:auto;min-height:0;background:none}.svc-media{position:relative;inset:auto;aspect-ratio:16/10;background:#0b0b0c url(media/service.jpg) center/cover}.svc-shade{display:none}.svc-body{position:relative;grid-template-columns:1fr;padding:var(--sp-07) 0 0;gap:var(--sp-07)}}
+
+/* Home: Partners */
+.partners{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-10)}
+.pcol-h{display:flex;align-items:center;gap:var(--sp-03);margin-bottom:var(--sp-06)}
+.paper .pcol-h .label{color:var(--brand-ink)}
+.pdot{width:8px;height:8px;background:var(--brand-red)}
+.pgrid{display:grid;gap:1px;background:#d3d2cc;border:1px solid #d3d2cc}
+.pgrid.badges{grid-template-columns:repeat(4,1fr)}.pgrid.marks{grid-template-columns:repeat(3,1fr)}
+.ptile{background:var(--brand-paper);display:grid;place-items:center;aspect-ratio:4/3;transition:background .2s}
+.pgrid.badges .ptile{aspect-ratio:1}
+.ptile:hover{background:#f3f2ee}
+.ptile svg{width:44%;max-width:64px;fill:none;stroke:#5c5b57;stroke-width:1.6;stroke-linejoin:round}
+.ptile:hover svg{stroke:var(--brand-ink)}
+.pmark{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:clamp(.8rem,1.1vw,1rem);letter-spacing:.06em;color:#5c5b57}
+.pmark svg{width:14px!important;fill:none;stroke:currentColor;stroke-width:1.5}
+.ptile:hover .pmark{color:var(--brand-ink)}
+.pnote{margin:var(--sp-06) 0 0;max-width:40ch;color:#4a4945;line-height:1.5}
+.pnote b{font-family:var(--font-display);font-size:1.5rem;color:var(--brand-ink);margin-right:4px}
+@media (max-width:900px){.partners{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -762,7 +781,9 @@ function homeInfoCards(items){return `<div class="home-info-grid">${items.map(x=
 
 function homeQuality(){const c=homeCopy();return `<section class="sec" id="home-quality"><div class="wrap">${secHead(c.qualityLabel,c.qualityTitle,c.qualityLead)}${homeInfoCards(c.quality)}</div></section>`;}
 
-function homePartners(){const c=homeCopy();return `<section class="sec" id="home-partners" style="padding-top:0"><div class="wrap">${secHead(c.partnerLabel,c.partnerTitle,c.partnerLead)}</div></section>`;}
+function partnerBadge(i){const sh=['M20 4h24v26c0 9-6 15-12 18-6-3-12-9-12-18z','M32 4l14 8v16c0 10-7 16-14 20-7-4-14-10-14-20V12z','M18 6h28l-2 26c-1 8-6 13-12 16-6-3-11-8-12-16z','M32 4a20 20 0 1 1 0 44a20 20 0 1 1 0-44z'][i%4];const mk=[`<path d="M24 26l8-6 8 6M24 33l8-6 8 6"/>`,`<path d="M32 16l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/>`,`<path d="M26 18h12M32 18v18M26 36h12"/>`,`<circle cx="32" cy="26" r="6"/><path d="M32 14v6M32 32v6M20 26h6M38 26h6"/>`,`<path d="M24 34l8-16 8 16z"/>`][i%5];return `<svg viewBox="0 0 64 52" aria-hidden="true"><path d="${sh}"/>${mk}</svg>`;}
+function partnerMark(i){const n=["AXIOM","NORDLINE","VECTRA","KINETIC","POLYTECH","ORBITA","FERRUM","DELTA·S","GRIDWORK","SIGNAL","HELIX","ARMATA"][i];const g=['<rect x="1" y="1" width="12" height="12"/>','<circle cx="7" cy="7" r="6"/>','<path d="M1 13L7 1l6 12z"/>','<path d="M1 7h12M7 1v12"/>'][i%4];return `<span class="pmark"><svg viewBox="0 0 14 14" aria-hidden="true">${g}</svg>${n}</span>`;}
+function homePartners(){const uk=lang==="uk";return `<section class="sec paper home-partners" id="home-partners"><div class="wrap"><div class="rule idx rv"><span class="label">${uk?"Партнери":"Partners"}</span><span class="label ph">${uk?"логотипи умовні":"placeholder logos"}</span></div><h2 class="h2 rv" style="margin:var(--sp-07) 0 var(--sp-10)">${uk?"Нам довіряють":"Trusted by"}</h2><div class="partners"><div class="pcol rv"><div class="pcol-h"><span class="pdot"></span><span class="label">${uk?"Сили оборони":"Defence forces"}</span></div><div class="pgrid badges">${Array.from({length:16},(_,i)=>`<div class="ptile">${partnerBadge(i)}</div>`).join("")}</div><p class="pnote"><b>40+</b> ${uk?"підрозділів використовують платформи Terron для логістики, евакуації та інженерних задач.":"units use Terron platforms for logistics, evacuation and engineering tasks."}</p></div><div class="pcol rv"><div class="pcol-h"><span class="pdot"></span><span class="label">${uk?"Індустрія та наука":"Industry & research"}</span></div><div class="pgrid marks">${Array.from({length:12},(_,i)=>`<div class="ptile">${partnerMark(i)}</div>`).join("")}</div><p class="pnote">${uk?"Виробники компонентів, університети та інтегратори, з якими ми розробляємо й тестуємо системи.":"Component makers, universities and integrators we develop and test systems with."}</p></div></div></div></section>`;}
 
 function homeService(){const c=homeCopy(),uk=lang==="uk";const ic=['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>'];
  return `<section class="sec home-service" id="home-service"><div class="wrap"><div class="rule idx rv"><span class="label">${c.serviceLabel}</span><span class="label">24 / 7</span></div><div class="svc-frame rv"><i class="svc-c tl"></i><i class="svc-c tr"></i><i class="svc-c bl"></i><i class="svc-c br"></i><div class="svc-media" id="svcMedia" aria-hidden="true"></div><div class="svc-shade" aria-hidden="true"></div><div class="svc-body"><div class="svc-head"><h2 class="h2">${uk?"Повний супровід":"Full lifecycle support"}</h2><p class="lead">${uk?"Сервіс, який тримає техніку в строю: від навчання екіпажу до ремонту в польових умовах.":"Service that keeps every platform in the field: from crew training to field repairs."}</p></div><ul class="svc-list">${c.service.map((x,i)=>`<li>${ic[i]||ic[0]}<div><h3>${x[0]}</h3><p>${x[1]}</p></div></li>`).join("")}</ul></div></div></div></section>`;}
