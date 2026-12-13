@@ -459,6 +459,11 @@ p{text-wrap:pretty}
 .ring-prog{fill:none;stroke:var(--brand-red-text);stroke-width:.7;stroke-dasharray:1 1;stroke-dashoffset:1}
 .expand-num .big,.expand-num .cap{will-change:transform,opacity}
 .expand-num .big{font-size:clamp(3rem,min(8vw,13vh),8rem)}
+/* overlapping value swap */
+.expand-num .big,.expand-num .cap{position:relative}
+.expand-num .swap-in{display:inline-block}
+.expand-num .swap-out{position:absolute;left:0;right:0;top:0;text-align:center;pointer-events:none}
+.ring-prog{transition:none}
 </style>
 </head>
 <body>
@@ -822,10 +827,16 @@ function bindForm(){const f=$("#cform");if(!f)return;f.addEventListener("submit"
    a meshing gear train and a track sprocket with dimension lines. It turns slowly on its own,
    follows the scroll, and gets a short push on every step change. */
 const BP={p:0,step:0};
-/* Value change like an instrument readout: the new value replaces the old one at once,
-   then settles in from slightly below with a short fade. Nothing else on screen moves. */
-function swapText(el,txt,dur=360){if(el.textContent===txt)return;el.textContent=txt;if(!motion||!el.animate)return;
- if(el._anim)el._anim.cancel();el._anim=el.animate([{opacity:.25,transform:"translateY(.09em)"},{opacity:1,transform:"translateY(0)"}],{duration:dur,easing:"cubic-bezier(.22,1,.36,1)"});}
+/* Soft value change: the outgoing value fades and drifts up while the incoming one rises in,
+   both overlapping, with long gentle easing. Layout never shifts. */
+function swapText(el,txt,dur=900){const cur=el.dataset.v??el.textContent;if(cur===txt)return;el.dataset.v=txt;
+ if(!motion||!el.animate){el.textContent=txt;return;}
+ el.querySelectorAll(".swap-out").forEach(n=>n.remove());
+ const old=document.createElement("span");old.className="swap-out";old.textContent=cur;old.setAttribute("aria-hidden","true");
+ const inn=document.createElement("span");inn.className="swap-in";inn.textContent=txt;el.replaceChildren(inn,old);
+ const E="cubic-bezier(.22,1,.36,1)";
+ old.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(-.14em)"}],{duration:dur*.6,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"}).onfinish=()=>old.remove();
+ inn.animate([{opacity:0,transform:"translateY(.16em)"},{opacity:1,transform:"translateY(0)"}],{duration:dur,delay:dur*.12,easing:E,fill:"backwards"});}
 function blueprint(cv){if(!cv)return;const ctx=cv.getContext("2d");let w=0,h=0,dpr=1,hl=1,raf=0,last=performance.now(),vis=true,ang=0,par=0;
  const bg=document.createElement("canvas"),bctx=bg.getContext("2d");
  const ink=a=>`rgba(236,236,240,${a})`,red=a=>`rgba(255,90,98,${a})`,MONO="'IBM Plex Mono',ui-monospace,monospace";
@@ -879,10 +890,14 @@ function blueprint(cv){if(!cv)return;const ctx=cv.getContext("2d");let w=0,h=0,d
  const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!raf){last=performance.now();raf=requestAnimationFrame(draw);}}):null;if(io)io.observe(cv);
  window.addEventListener("scroll",()=>{if(!raf&&vis)raf=requestAnimationFrame(draw);},{passive:true});
  raf=requestAnimationFrame(draw);}
-function bindExpand(){const sec=$("#expand");if(!sec)return;const ring=$("#xring"),fr=$("#xframe"),big=$("#xbig"),cap=$("#xcap"),ticks=$$(".expand-ticks i");const data=L().expand;let last=-1;
+function bindExpand(){const sec=$("#expand");if(!sec)return;
+ let rCur=null,rTgt=0,rRaf=0,rLast=0;const ringEl=$("#xring");
+ function ringTick(now){rRaf=0;const dt=rLast?Math.min(50,now-rLast):16.7;rLast=now;rCur+= (rTgt-rCur)*(1-Math.pow(1-.075,dt/16.7));
+  if(Math.abs(rTgt-rCur)<.0004)rCur=rTgt;ringEl.style.strokeDashoffset=(1-rCur).toFixed(4);if(rCur!==rTgt)rRaf=requestAnimationFrame(ringTick);else rLast=0;}
+ function ringTo(v){if(!ringEl)return;rTgt=v;if(rCur===null||!motion){rCur=v;ringEl.style.strokeDashoffset=(1-v).toFixed(4);return;}if(!rRaf)rRaf=requestAnimationFrame(ringTick);}const ring=$("#xring"),fr=$("#xframe"),big=$("#xbig"),cap=$("#xcap"),ticks=$$(".expand-ticks i");const data=L().expand;let last=-1;
  function on(){if(!sec.isConnected){window.removeEventListener("scroll",on);return;}const r=sec.getBoundingClientRect();const total=r.height-window.innerHeight;const p=Math.min(1,Math.max(0,-r.top/total));
-  BP.p=p;if(ring)ring.style.strokeDashoffset=(1-p).toFixed(4);const g=Math.min(1,p/.35);const bx=window.innerWidth<672?6:22,by=window.innerWidth<672?22:18;const ix=(1-g)*bx,iy=(1-g)*by;fr.style.clipPath=`inset(${iy}% ${ix}% ${iy}% ${ix}%)`;
-  const idx=Math.min(data.length-1,Math.floor(Math.max(0,p-.05)/.95*data.length));if(idx!==last){last=idx;BP.step=idx;swapText(big,data[idx][0]);swapText(cap,data[idx][1],300);ticks.forEach((t,i)=>t.classList.toggle("on",i<=idx));}}
+  BP.p=p;ringTo(p);const g=Math.min(1,p/.35);const bx=window.innerWidth<672?6:22,by=window.innerWidth<672?22:18;const ix=(1-g)*bx,iy=(1-g)*by;fr.style.clipPath=`inset(${iy}% ${ix}% ${iy}% ${ix}%)`;
+  const idx=Math.min(data.length-1,Math.floor(Math.max(0,p-.05)/.95*data.length));if(idx!==last){last=idx;BP.step=idx;swapText(big,data[idx][0]);swapText(cap,data[idx][1],800);ticks.forEach((t,i)=>t.classList.toggle("on",i<=idx));}}
  window.addEventListener("scroll",on,{passive:true});on();}
 let motion=!reduce;try{const m=localStorage.getItem("terron-motion");if(m==="on")motion=true;else if(m==="off")motion=false;}catch(e){}
 const motionIO=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("anim",e.isIntersecting)),{rootMargin:"80px"}):null;
