@@ -727,6 +727,20 @@ p{text-wrap:pretty}
 @media (prefers-reduced-motion:reduce){.mq{overflow-x:auto}.mq-track{animation:none}.mq-track li:nth-child(n+21){display:none}}
 html:not(.motion-on) .mq-track{animation-play-state:paused}
 @media (max-width:672px){.v4-partners>.v4-h2{padding:0 16px}.v4-shead{margin-left:16px}.v4-pnote,.v4-pnote.r{margin:24px 16px 0}.mq-tile{width:160px}.mq-part .mq-tile{width:220px}.mq-front img{height:80px}.mq-part img{width:150px;height:60px}}
+
+/* v4 faq */
+.v4-faq{background:var(--f-bg);padding:160px 80px;display:flex;flex-direction:column;gap:64px}
+.v4-faq .v4-h2 .cutbox{margin-top:12px;padding:0 24px 4px;--cut:14px}
+.v4-faq-list{width:min(834px,100%);margin:0 auto;border-top:0}
+.v4-faq-list details{border-bottom:1px solid #2b2b2c}
+.v4-faq-list summary{padding:24px 0;font-size:clamp(1.125rem,1.53vw,1.375rem);line-height:1.5;font-weight:500;color:#f4f4f4}
+.v4-faq-list summary>span{width:16px;height:16px;position:relative}
+.v4-faq-list summary>span::before,.v4-faq-list summary>span::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;margin-top:-.75px;background:var(--brand-red-text);transition:transform .3s var(--ease-exp)}
+.v4-faq-list summary>span::after{transform:rotate(90deg)}
+.v4-faq-list details[open] summary>span::after{transform:rotate(0deg)}
+.v4-faq-list details>p{margin:0 0 24px;font-size:1.0625rem;line-height:25px;color:#b4b4b6;max-width:70ch}
+@media (hover:hover){.v4-faq-list summary:hover{color:#fff}}
+@media (max-width:672px){.v4-faq{padding:120px 16px;gap:40px}}
 </style>
 </head>
 <body>
@@ -1028,7 +1042,7 @@ function homeService(){const c=homeCopy(),uk=lang==="uk";const ic=[`<svg viewBox
 
 function homeAdditional(){const c=homeCopy();return `<section class="sec" id="home-additional" style="padding-top:0"><div class="wrap">${secHead(c.additional,c.additionalTitle,"")}<div class="home-info-grid">${[[c.news,c.newsLead,"#news"],[c.careers,c.careersLead,"#careers"]].map(x=>`<a class="home-info-card home-link rv" href="${x[2]}"><h3 class="h3">${x[0]}</h3><p class="muted">${x[1]}</p><span aria-hidden="true">${ARROW}</span></a>`).join("")}</div></div></section>`;}
 
-function homeFaq(){const c=homeCopy();return `<section class="sec" id="home-faq"><div class="wrap">${secHead("FAQ",c.faqTitle,"")}<div class="home-faq">${c.faq.map(x=>`<details><summary>${x[0]}<span aria-hidden="true"></span></summary><p class="muted">${x[1]}</p></details>`).join("")}</div></div></section>`;}
+function homeFaq(){const c=homeCopy();return `<section class="v4-faq" id="home-faq"><h2 class="v4-h2 rv">Frequently asked<br><span class="cutbox">Questions</span></h2><div class="home-faq v4-faq-list">${c.faq.map(x=>`<details><summary>${x[0]}<span aria-hidden="true"></span></summary><p>${x[1]}</p></details>`).join("")}</div></section>`;}
 
 function homeContact(){const c=homeCopy();return contactSec(true).replace(L().contactLead,c.contactLead);}
 
