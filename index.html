@@ -669,6 +669,22 @@ p{text-wrap:pretty}
 .ov-specs li{font-size:1.0625rem}
 .ov-btn{display:flex;justify-content:flex-end;margin-top:32px}
 @media (max-width:672px){.v4-ov{padding:120px 16px}.v4-ov .tabs{display:flex;overflow-x:auto;scrollbar-width:none}.v4-ov .tabs button{flex:0 0 auto;padding:0 20px}.ov-btn .fbtn{width:100%}}
+
+/* v4 technology */
+.v4-tech{position:relative;overflow:hidden;background:var(--f-deep);min-height:799px;display:flex;align-items:flex-end;padding:120px 32px 56px}
+.v4-tech-bg{position:absolute;inset:-20px;background:url(media/home/tech.jpg) center/cover no-repeat;filter:blur(4px);opacity:.54}
+.v4-tech-bg::after{content:"";position:absolute;inset:0;background:rgba(40,40,40,.4)}
+.v4-tech-in{position:relative;width:min(1271px,100%);margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:40px}
+.v4-tech-in .v4-h2{max-width:618px}
+.v4-tech-r{width:min(544px,100%);flex:none}
+.v4-tlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:24px}
+.v4-tlist li{display:grid;grid-template-columns:44px 1fr;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.14)}
+.v4-tn{font-family:var(--font-mono);font-size:1.0625rem;line-height:33px;color:#f4f4f4}
+.v4-tlist h3{margin:0;font-family:var(--font-display);font-weight:700;font-size:1.375rem;line-height:33px;color:#f4f4f4}
+.v4-tlist p{margin:4px 0 0;font-size:1.0625rem;line-height:25px;color:#b4b4b6}
+.v4-tbtn{display:flex;justify-content:flex-end;margin-top:24px}
+@media (max-width:1100px){.v4-tech-in{flex-direction:column}.v4-tech-r{width:100%}}
+@media (max-width:672px){.v4-tech{padding:120px 16px 56px;min-height:0}.v4-tbtn .fbtn{width:100%}}
 </style>
 </head>
 <body>
@@ -949,7 +965,7 @@ function homePlatforms(){const t=V4P[lang];return `<section class="v4-prod" id="
 function homeOverview(){const uk=lang==="uk";return `<section class="home-overview v4-ov" id="home-overview"><div class="v4-ov-head"><h2 class="v4-h2 rv">${uk?"Зміна задач.<br>Зміна місцевості.<br>Одна <span class=\"cutbox\">екосистема</span>":"Changing tasks.<br>Changing terrain.<br>One <span class=\"cutbox\">ecosystem</span>"}</h2><p class="v4-lead rv">${uk?"Технічне рішення під кожне завдання: від логістики на передовій до евакуації поранених і рятувальних місій.":"A technical answer to every task: from front-line logistics to casualty evacuation and rescue missions."}</p></div><div class="tabs" role="tablist">${P.map((p,i)=>`<button role="tab" type="button" aria-selected="${i===0}" data-p="${p.id}">${p.name.charAt(0)+p.name.slice(1).toLowerCase()}</button>`).join("")}</div><div class="explorer" id="explorer" data-v4="1"></div></section>`;}
 
 function homeTechnology(){const uk=lang==="uk";const items=uk?[["Керування в реальному часі","Відео, телеметрія та навігація на одному екрані оператора."],["Автономний рух","Планування маршруту за точками та круїз-контроль."],["Стійкий зв’язок","Mesh-ретрансляція і failsafe-логіка, коли сигнал слабне."]]:[["Real-time control","Video, telemetry and navigation on one operator screen."],["Autonomous movement","Waypoint route planning and cruise control."],["Resilient link","Mesh relay and failsafe logic when the signal fades."]];
- return `<section class="home-tech" id="home-technology"><canvas class="tech-canvas" id="techCanvas" aria-hidden="true"></canvas><div class="tech-shade" aria-hidden="true"></div><div class="wrap tech-inner"><div class="rule idx rv"><span class="label">${uk?"Технології та R&D":"Technology & R&D"}</span><span class="label">TRN / OS</span></div><h2 class="h2 tech-title rv">${uk?"Автономність, що знімає навантаження з оператора":"Autonomy that takes the load off the operator"}</h2><ul class="tech-list">${items.map((x,i)=>`<li class="rv"><span class="tech-n">0${i+1}</span><div><h3>${x[0]}</h3><p>${x[1]}</p></div></li>`).join("")}</ul><div class="btn-row"><a class="btn btn-ghost" href="#technology">${uk?"Як це працює":"How it works"} ${ARROW}</a></div></div></section>`;}
+ return `<section class="v4-tech" id="home-technology"><div class="v4-tech-bg" aria-hidden="true"></div><div class="v4-tech-in"><h2 class="v4-h2 rv">${uk?"Автономність, що знімає навантаження з оператора":"Autonomy that takes the load off the operator"}</h2><div class="v4-tech-r"><ul class="v4-tlist">${items.map((x,i)=>`<li class="rv"><span class="v4-tn">0${i+1}</span><div><h3>${x[0]}</h3><p>${x[1]}</p></div></li>`).join("")}</ul><div class="v4-tbtn"><a class="fbtn fbtn-s corners" href="#technology">${uk?"Як це працює":"How it works"} ${FARROW}</a></div></div></div></section>`;}
 
 function homeInfoCards(items){return `<div class="home-info-grid">${items.map(x=>`<div class="home-info-card rv"><h3 class="h3">${x[0]}</h3><p class="muted">${x[1]}</p></div>`).join("")}</div>`;}
 
