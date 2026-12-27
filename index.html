@@ -764,6 +764,28 @@ html:not(.motion-on) .mq-track{animation-play-state:paused}
 @media (max-width:672px){.v4-contact{padding:24px 0 80px}.v4-fcard{padding:20px}.v4-cinfo{margin-top:48px}}
 button.fbtn{background:transparent}
 .v4-form .field select{appearance:none;-webkit-appearance:none;padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 11.31L2.72 6.03L4.06 4.69L8 8.63L11.94 4.69L13.28 6.03L8 11.31Z' fill='%23F4F4F4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:16px}
+
+/* v4 footer */
+.ftr{position:relative;overflow:hidden;background:var(--f-bg);border-top:1px solid #2b2824;padding:64px 80px 40px}
+.ftr-glow i{position:absolute;border-radius:50%;pointer-events:none}
+.ftr-glow i:first-child{left:calc(50% - 652px);top:380px;width:1304px;height:336px;background:#da1e28;opacity:.55;filter:blur(90px)}
+.ftr-glow i:last-child{left:calc(50% - 80px);top:490px;width:520px;height:160px;background:#ff5a62;opacity:.45;filter:blur(70px)}
+.ftr-in{position:relative;display:flex;flex-direction:column;gap:96px}
+.ftr-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
+.ftr-cols h2{margin:0 0 24px;font-family:var(--font-mono);font-weight:400;font-size:1rem;letter-spacing:.08em;color:#8a8a8d}
+.ftr-cols ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.ftr-cols a{color:#f4f4f4;text-decoration:none;font-size:1.125rem;line-height:27px;transition:color .2s}
+@media (hover:hover){.ftr-cols a:hover,.ftr-legal a:hover{color:var(--brand-red-text)}}
+.ftr-addr{color:#b4b4b6;font-size:1.125rem;line-height:27px}
+.ftr .ftr-word{display:flex;align-items:center;justify-content:space-between;gap:3.5vw;color:#f4f4f4;text-decoration:none}
+.ftr-word svg{width:13.6vw;max-width:196px;height:auto;flex:none}
+.ftr-word span{font-family:var(--font-display);font-weight:900;font-size:min(18.75vw,270px);line-height:.75;letter-spacing:-.01em}
+.ftr-base{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.ftr-legal{display:flex;gap:12px 32px;flex-wrap:wrap}
+.ftr-legal a{color:#b4b4b6;text-decoration:none;font-size:1.0625rem;line-height:25px}
+.ftr-copy{font-family:var(--font-mono);font-size:1rem;letter-spacing:.08em;color:#8a8a8d}
+@media (max-width:1100px){.ftr{padding:64px 32px 40px}.ftr-glow i:first-child{left:-10%;width:120%}}
+@media (max-width:672px){.ftr{padding:56px 16px 32px}.ftr-in{gap:64px}.ftr-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 16px}.ftr-cols a,.ftr-addr{font-size:1rem}.ftr-glow i:first-child{top:auto;bottom:40px;height:240px}.ftr-glow i:last-child{left:20%;top:auto;bottom:80px;width:60%}}
 </style>
 </head>
 <body>
@@ -1105,13 +1127,14 @@ function renderChrome(r){const n=L().nav;const active=r.startsWith("product-")?"
  $("#nav").innerHTML=links; $("#mnav").innerHTML=links;
  $$(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
  document.documentElement.lang=lang==="uk"?"uk":"en";$("#skip").textContent=L().skip;$("#burger").setAttribute("aria-label",L().menu);
- const f=L().ftr;
- $("#ftr").innerHTML=`<div class="wrap"><div class="ftr-grid"><div><a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 8h18v5h-6.5v12h-5V13H7z" fill="currentColor"/><rect x="21" y="21" width="4" height="4" fill="#ff5a62"/></svg><span><b>TERRON</b><small>ROBOTICS</small></span></a><p class="muted" style="max-width:34ch;margin-top:var(--sp-05)">${f.tag}</p></div>
- <div><h5>${f.company}</h5><ul>${["about","technology","news","careers"].map(k=>`<li><a href="#${k}">${n[k]}</a></li>`).join("")}</ul></div>
- <div><h5>${f.products}</h5><ul>${P.map(p=>`<li><a href="#product-${p.id}">${p.name}</a></li>`).join("")}</ul></div>
- <div><h5>${f.contact}</h5><ul>${L().contactInfo.map(c=>`<li><span class="muted" style="font-family:var(--font-mono);font-size:.875rem">${c[1]}</span></li>`).join("")}<li><a href="#contact">${L().cta} →</a></li></ul></div></div>
- <div class="base"><span class="label">${f.rights}</span><a href="#" class="label" id="totop">${f.top} ↑</a></div></div>`;
- $("#totop").addEventListener("click",e=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});});
+ const uk=lang==="uk";const fc=uk?{nav:"Навігація",prod:"Продукти",soc:"Соцмережі",cont:"Контакти",links:[["about","Компанія"],["products","Продукти"],["technology","Технології"],["news","Новини"],["careers","Кар’єра"]],reach:"Зв’язатися",addr:"вул. Умовна, 12<br>01001 Київ, Україна",priv:"Політика конфіденційності",terms:"Умови використання"}:{nav:"Navigation",prod:"Products",soc:"Social",cont:"Contact",links:[["about","Company"],["products","Products"],["technology","Technology"],["news","News"],["careers","Careers"]],reach:"Get in touch",addr:"12 Umovna St<br>01001 Kyiv, Ukraine",priv:"Privacy policy",terms:"Terms of use"};
+ $("#ftr").innerHTML=`<div class="ftr-glow" aria-hidden="true"><i></i><i></i></div><div class="ftr-in"><div class="ftr-cols">
+ <div><h2>${fc.nav}</h2><ul>${fc.links.map(x=>`<li><a href="#${x[0]}">${x[1]}</a></li>`).join("")}</ul></div>
+ <div><h2>${fc.prod}</h2><ul>${P.map(p=>`<li><a href="#product-${p.id}">${p.name.charAt(0)+p.name.slice(1).toLowerCase()}</a></li>`).join("")}</ul></div>
+ <div><h2>${fc.soc}</h2><ul>${["LinkedIn","Facebook","YouTube","Telegram"].map(x=>`<li><a href="#contact">${x}</a></li>`).join("")}</ul></div>
+ <div><h2>${fc.cont}</h2><ul><li><a href="#contact">${fc.reach} →</a></li><li><a href="mailto:${L().contactInfo[0][1]}">${L().contactInfo[0][1]}</a></li><li class="ftr-addr">${fc.addr}</li></ul></div></div>
+ <a class="ftr-word" href="#home" aria-label="Terron Robotics"><svg viewBox="0 0 196 196" aria-hidden="true"><path d="M6.125 6.125H189.875V189.875H6.125V6.125Z" stroke-width="9.1875" stroke="#F4F4F4" fill="none"/><path d="M42.875 49H153.125V79.625H113.312V153.125H82.6875V79.625H42.875V49Z" fill="#F4F4F4"/><path d="M153.125 128.625H128.625V153.125H153.125V128.625Z" fill="#FF5A62"/></svg><span aria-hidden="true">TERRON</span></a>
+ <div class="ftr-base"><div class="ftr-legal"><a href="#contact">${fc.priv}</a><a href="#contact">${fc.terms}</a></div><span class="ftr-copy">© 2026 Terron Robotics</span></div></div>`;
 }
 
 /* ---------------- Terrain canvas (LiDAR-style ridge lines) ---------------- */
