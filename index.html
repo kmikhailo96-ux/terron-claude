@@ -741,6 +741,29 @@ html:not(.motion-on) .mq-track{animation-play-state:paused}
 .v4-faq-list details>p{margin:0 0 24px;font-size:1.0625rem;line-height:25px;color:#b4b4b6;max-width:70ch}
 @media (hover:hover){.v4-faq-list summary:hover{color:#fff}}
 @media (max-width:672px){.v4-faq{padding:120px 16px;gap:40px}}
+
+/* v4 contact */
+.v4-contact{background:var(--f-bg);width:min(1280px,100% - 32px);margin:0 auto;padding:48px 0 96px;display:grid;grid-template-columns:minmax(0,567fr) minmax(0,633fr);gap:80px;align-items:start}
+.v4-cintro{--c-color:#ff5a62;padding:24px;text-align:center;display:flex;flex-direction:column;gap:24px}
+.v4-cintro .v4-lead{max-width:480px;margin:0 auto}
+.v4-cinfo{margin:72px 0 0;display:flex;flex-direction:column;gap:24px}
+.v4-cinfo>div{padding-bottom:24px;border-bottom:1px solid #2b2b2c}
+.v4-cinfo dt{font-family:var(--font-mono);font-size:1rem;letter-spacing:.08em;color:#b4b4b6}
+.v4-cinfo dd{margin:8px 0 0;font-family:var(--font-mono);font-size:1.25rem;line-height:29px;color:#f4f4f4;user-select:all}
+.v4-fcard{background:#191919;border:1px solid #2b2824;padding:32px}
+.v4-form{gap:24px 16px}
+.v4-form .field label{font-size:1rem;line-height:24px;letter-spacing:.02em;color:#d0d0d2;margin-bottom:8px}
+.v4-form .req{color:var(--brand-red-text);margin-left:2px}
+.v4-form .field input,.v4-form .field select,.v4-form .field textarea{background-color:#262627;border-bottom:1px solid #7a7a7c;min-height:48px;font-size:1.0625rem;padding:0 16px;color:#f4f4f4}
+.v4-form .field textarea{height:140px;padding:12px 16px}
+.v4-form .field ::placeholder{color:#7a7a7c}
+.v4-privacy{margin:24px 0 0;font-size:1rem;line-height:24px;color:#b4b4b6}
+.v4-privacy a{color:#f4f4f4;text-decoration:none}
+@media (hover:hover){.v4-privacy a:hover{text-decoration:underline}}
+@media (max-width:1100px){.v4-contact{grid-template-columns:minmax(0,1fr);gap:56px}}
+@media (max-width:672px){.v4-contact{padding:24px 0 80px}.v4-fcard{padding:20px}.v4-cinfo{margin-top:48px}}
+button.fbtn{background:transparent}
+.v4-form .field select{appearance:none;-webkit-appearance:none;padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 11.31L2.72 6.03L4.06 4.69L8 8.63L11.94 4.69L13.28 6.03L8 11.31Z' fill='%23F4F4F4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:16px}
 </style>
 </head>
 <body>
@@ -974,15 +997,15 @@ function newsSec(){return `<section class="sec"><div class="wrap">${secHead(L().
 
 function careersBand(){return `<section class="redband"><div class="wrap" style="padding-block:var(--sp-11)"><div class="sec-head" style="margin:0"><div><span class="label">${L().careersLabel}</span><h2 class="h2" style="margin-top:var(--sp-05)">${L().careersTitle}</h2></div><div style="display:flex;flex-direction:column;gap:var(--sp-06);align-items:flex-start"><p class="lead" style="color:rgba(255,255,255,.88)">${L().careersLead}</p><a class="btn btn-inv" href="#careers">${L().careersBtn} ${ARROW}</a></div></div></div></section>`;}
 
-function contactForm(){const f=L().form;return `<form class="form" id="cform" novalidate>
- <div class="field"><label for="f-name">${f.name}<span class="req" aria-hidden="true">*</span></label><input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name"><div class="err" id="e-name">${f.req}</div></div>
- <div class="field"><label for="f-org">${f.org}</label><input id="f-org" name="org" autocomplete="organization"></div>
- <div class="field"><label for="f-email">${f.email}<span class="req" aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required aria-describedby="e-email"><div class="err" id="e-email">${f.reqEmail}</div></div>
- <div class="field"><label for="f-phone">${f.phone}</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+function contactForm(v4){const f=L().form,ph=v4?(lang==="uk"?{name:"Богдан Сидоренко",org:"Назва організації",email:"yourmail@gmail.com",phone:"+380",msg:"Ваше повідомлення"}:{name:"John Smith",org:"Organisation name",email:"yourmail@gmail.com",phone:"+380",msg:"Your message"}):{};const P_=k=>ph[k]?` placeholder="${ph[k]}"`:"";return `<form class="form${v4?" v4-form":""}" id="cform" novalidate>
+ <div class="field"><label for="f-name">${f.name}<span class="req" aria-hidden="true">*</span></label><input id="f-name" name="name"${P_("name")} autocomplete="name" required aria-describedby="e-name"><div class="err" id="e-name">${f.req}</div></div>
+ <div class="field"><label for="f-org">${f.org}</label><input id="f-org" name="org"${P_("org")} autocomplete="organization"></div>
+ <div class="field"><label for="f-email">${f.email}<span class="req" aria-hidden="true">*</span></label><input id="f-email" name="email"${P_("email")} type="email" inputmode="email" autocomplete="email" required aria-describedby="e-email"><div class="err" id="e-email">${f.reqEmail}</div></div>
+ <div class="field"><label for="f-phone">${f.phone}</label><input id="f-phone" name="phone"${P_("phone")} type="tel" autocomplete="tel"></div>
  <div class="field"><label for="f-topic">${f.topic}</label><select id="f-topic" name="topic">${f.topics.map(t=>`<option>${t}</option>`).join("")}</select></div>
  <div class="field"><label for="f-product">${f.product}</label><select id="f-product" name="product"><option>${f.any}</option>${P.map(p=>`<option>${p.name}</option>`).join("")}</select></div>
- <div class="field full"><label for="f-msg">${f.msg}</label><textarea id="f-msg" name="msg"></textarea></div>
- <div class="full"><button class="btn btn-primary" type="submit">${f.send} ${ARROW}</button></div>
+ <div class="field full"><label for="f-msg">${f.msg}</label><textarea id="f-msg" name="msg"${P_("msg")}></textarea></div>
+ <div class="full">${v4?`<button class="fbtn fbtn-p corners full" type="submit">${f.send} ${FARROW}</button><p class="v4-privacy">${lang==="uk"?"Надсилаючи заявку, ви погоджуєтеся з умовами обробки персональних даних відповідно до нашої <a href=\"#contact\">Політики конфіденційності</a>.":"By sending the request you agree to the processing of personal data under our <a href=\"#contact\">Privacy Policy</a>."}</p>`:`<button class="btn btn-primary" type="submit">${f.send} ${ARROW}</button>`}</div>
  <div class="full" id="f-ok" role="status" hidden><div class="notice"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#42be65" stroke-width="2"><path d="M4 10l4 4 8-8"/></svg><div><b>${f.okT}</b><span class="muted">${f.okD}</span></div></div></div>
 </form>`;}
 function contactSec(withHead){return `<section class="sec" id="contact-sec"><div class="wrap">${withHead?secHead(L().contactLabel,L().contactTitle,L().contactLead):""}<div class="two"><div style="display:flex;flex-direction:column;gap:var(--sp-06)">${L().contactInfo.map(c=>`<div class="rule" style="padding-top:var(--sp-04)"><div class="label">${c[0]}</div><div style="font-family:var(--font-mono);font-size:1.1rem;margin-top:6px;user-select:all">${c[1]}</div></div>`).join("")}<span class="ph" style="align-self:flex-start">${lang==="uk"?"контакти умовні":"placeholder contacts"}</span></div>${contactForm()}</div></div></section>`;}
@@ -1044,7 +1067,7 @@ function homeAdditional(){const c=homeCopy();return `<section class="sec" id="ho
 
 function homeFaq(){const c=homeCopy();return `<section class="v4-faq" id="home-faq"><h2 class="v4-h2 rv">Frequently asked<br><span class="cutbox">Questions</span></h2><div class="home-faq v4-faq-list">${c.faq.map(x=>`<details><summary>${x[0]}<span aria-hidden="true"></span></summary><p>${x[1]}</p></details>`).join("")}</div></section>`;}
 
-function homeContact(){const c=homeCopy();return contactSec(true).replace(L().contactLead,c.contactLead);}
+function homeContact(){const uk=lang==="uk";return `<section class="v4-contact" id="contact-sec"><div class="v4-contact-l"><div class="v4-cintro corners"><h2 class="v4-h2 rv">${uk?"Зв’язатися з нами":"Get in touch"}</h2><p class="v4-lead rv">${uk?"Ми раді відповісти на будь-які ваші запитання щодо покупки, експлуатації, доставки тощо":"We are happy to answer any questions about purchasing, operation, delivery and more"}</p></div><dl class="v4-cinfo">${L().contactInfo.map(c=>`<div><dt>${c[0]}</dt><dd>${c[1]}</dd></div>`).join("")}</dl></div><div class="v4-fcard">${contactForm(true)}</div></section>`;}
 
 /* ---------------- Pages ---------------- */
 const pages={
