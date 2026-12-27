@@ -619,6 +619,29 @@ p{text-wrap:pretty}
  .vp-h{font-size:clamp(2.75rem,12vw,4.25rem);padding:16px 14px 0}
  .vp-frame{position:relative!important;left:auto!important;top:auto;margin-top:24px}.vp-l .vp-frame{width:100%;padding:18px 14px}.vp-r .vp-frame{width:min(100%,260px);margin-left:auto}
  .vp-btn{order:5;align-self:center}.vp-btn:active{transform:scale(.98)}}
+
+/* v4 shared headings */
+.v4-h2{font-family:var(--font-display);font-weight:700;font-size:var(--t2);line-height:1.1;margin:0;color:#f4f4f4;text-wrap:balance}
+.v4-caps{text-transform:uppercase}
+.v4-lead{margin:0;font-size:var(--t-lead);line-height:1.5;color:#b4b4b6;text-wrap:pretty}
+/* v4 products */
+.v4-prod{background:var(--f-bg);padding:160px 32px}
+.v4-prod-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:64px}
+.v4-prod-head .v4-lead{max-width:711px;margin-top:24px}
+.v4-certs{width:min(378px,30vw);height:auto;flex:none;filter:invert(1)}
+.v4-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
+.v4-pcard{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:clamp(380px,34.5vw,497px);padding:16px;background:#efefee;overflow:hidden;text-decoration:none;color:#2b2824;transition:transform .5s var(--ease-exp),box-shadow .5s var(--ease-exp)}
+.v4-pcard img{position:absolute;max-width:none;object-fit:cover;transition:transform .8s var(--ease-exp)}
+.v4-tag{position:relative;align-self:flex-start;background:#2b2824;color:#fff;font-size:1rem;font-weight:500;line-height:1.5;padding:4px 8px}
+.v4-pmeta{position:relative;display:flex;flex-direction:column;gap:8px}
+.v4-pname{font-family:var(--font-display);font-weight:700;font-size:clamp(1.75rem,2.64vw,2.375rem);line-height:1.1;letter-spacing:.02em}
+.v4-pds{font-size:1.0625rem;line-height:25px;color:#4a4948}
+@media (hover:hover){.v4-pcard:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.45)}.v4-pcard:hover img{transform:scale(1.04)}}
+.v4-pcard:active{transform:scale(.99)}
+.v4-pcard:focus-visible{outline:2px solid var(--brand-red-text);outline-offset:4px}
+.v4-prod-foot{display:flex;justify-content:flex-end;margin-top:24px}
+@media (max-width:1100px){.v4-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -32px;padding:0 32px 8px;scroll-padding:0 32px;scrollbar-width:none}.v4-cards::-webkit-scrollbar{display:none}.v4-pcard{flex:0 0 256px;height:497px;scroll-snap-align:start}}
+@media (max-width:672px){.v4-prod{padding:120px 16px}.v4-prod-head{flex-direction:column;align-items:flex-start;margin-bottom:40px}.v4-certs{width:min(300px,80vw)}.v4-cards{margin:0 -16px;padding:0 16px 8px;scroll-padding:0 16px}.v4-pcard{flex-basis:78vw;max-width:300px;height:460px}.v4-prod-foot{justify-content:stretch}.v4-prod-foot .fbtn{width:100%}}
 </style>
 </head>
 <body>
@@ -888,7 +911,14 @@ function homeHero(){const c=homeCopy();return `<section class="hero v4-hero"><ca
   <div class="v4-hero-in"><h1 class="v4-display">${c.headline}</h1><div class="v4-hero-foot"><p class="v4-hero-lead">${c.heroLead}</p><a class="fbtn fbtn-p corners" href="#contact">${c.heroCTA} ${FARROW}</a></div></div></section>`;}
 function homeAbout(){const c=homeCopy();return `<section class="sec home-about" id="home-about"><div class="wrap">${secHead(c.aboutLabel,c.aboutTitle,c.aboutLead,"EST. 2022")}<p class="label home-note">${c.numbers}</p>${stats()}<div class="btn-row home-actions"><a class="btn btn-ghost" href="#about">${L().nav.about} ${ARROW}</a></div></div></section>`;}
 
-function homePlatforms(){const c=homeCopy();return `<section class="sec home-platforms" id="lineup"><div class="wrap">${secHead(c.productsLabel,c.productsTitle,c.productsLead,"05 / "+(lang==="uk"?"МОДЕЛЕЙ":"MODELS"))}${cardsGrid()}</div></section>`;}
+const V4P={uk:{title:"Роботизовані<br>платформи",lead:"Від транспортування вантажів до евакуації постраждалих та проведення рятувальних операцій. Кожна платформа розроблена з урахуванням специфіки завдань та умов експлуатації.",all:"Дивитися всю техніку",certs:"Сертифікації ISO, AQAP та NATO",
+ scout:["Модульний","Компактна платформа для невеликих вантажів та амуніції"],atlas:["Колісний","Універсальна легка платформа для логістики"],lifeline:["Евакуаційний","Спеціалізований комплекс для евакуації постраждалих"],titan:["Вантажний","Важка платформа для великогабаритних вантажів"],phoenix:["Рятувальний","Колісний комплекс для аварійно-рятувальних робіт та операцій"]},
+ en:{title:"Robotic<br>platforms",lead:"From cargo transport to casualty evacuation and rescue operations. Every platform is designed around its specific tasks and operating conditions.",all:"View all vehicles",certs:"ISO, AQAP and NATO certifications",
+ scout:["Modular","Compact platform for light cargo and ammunition"],atlas:["Wheeled","Versatile light platform for logistics"],lifeline:["Evacuation","Dedicated system for casualty evacuation"],titan:["Cargo","Heavy platform for oversized cargo"],phoenix:["Rescue","Wheeled system for emergency and rescue operations"]}};
+const V4CROP={scout:"height:106.52%;left:-29.38%;top:-6.56%;width:159.16%",atlas:"height:99.94%;left:-31.88%;top:38px;width:163.76%",lifeline:"height:99.92%;left:-44.78%;top:0;width:179.48%",titan:"height:99.91%;left:-41.7%;top:0;width:183.41%",phoenix:"height:99.92%;left:-27.61%;top:0;width:172.23%"};
+function homePlatforms(){const t=V4P[lang];return `<section class="v4-prod" id="lineup"><div class="v4-prod-head"><div><h2 class="v4-h2 v4-caps rv">${t.title}</h2><p class="v4-lead rv">${t.lead}</p></div><img class="v4-certs rv" src="media/home/certs.png" width="378" height="54" alt="${t.certs}" loading="lazy"></div>
+ <div class="v4-cards">${P.map(p=>{const d=t[p.id];return `<a class="v4-pcard rv" href="#product-${p.id}"><img src="media/home/p-${p.id}.jpg" alt="" loading="lazy" style="${V4CROP[p.id]}"><span class="v4-tag">${d[0]}</span><span class="v4-pmeta"><span class="v4-pname">${p.name.charAt(0)+p.name.slice(1).toLowerCase()}</span><span class="v4-pds">${d[1]}</span></span></a>`;}).join("")}</div>
+ <div class="v4-prod-foot"><a class="fbtn fbtn-p corners" href="#products">${t.all} ${FARROW}</a></div></section>`;}
 function homeOverview(){const uk=lang==="uk";return `<section class="sec home-overview" id="home-overview"><div class="wrap">${secHead(L().explorerLabel,L().explorerTitle,uk?"Технічне рішення під кожне завдання: від логістики на передовій до евакуації поранених і рятувальних місій.":"A technical answer to every task: from front-line logistics to casualty evacuation and rescue missions.")}<div class="tabs" role="tablist">${P.map((p,i)=>`<button role="tab" type="button" aria-selected="${i===0}" data-p="${p.id}">${p.name}</button>`).join("")}</div><div class="explorer" id="explorer"></div></div></section>`;}
 
 function homeTechnology(){const uk=lang==="uk";const items=uk?[["Керування в реальному часі","Відео, телеметрія та навігація на одному екрані оператора."],["Автономний рух","Планування маршруту за точками та круїз-контроль."],["Стійкий зв’язок","Mesh-ретрансляція і failsafe-логіка, коли сигнал слабне."]]:[["Real-time control","Video, telemetry and navigation on one operator screen."],["Autonomous movement","Waypoint route planning and cruise control."],["Resilient link","Mesh relay and failsafe logic when the signal fades."]];
