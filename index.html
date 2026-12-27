@@ -1050,8 +1050,8 @@ function homePlatform(){const u=lang==="uk";const t=u?{lab:"Платформа",
  <a class="fbtn fbtn-d corners vp-btn" href="#about">${t.more} ${FARROW}</a></section>`;}
 function platVideo(){const box=$("#platMedia");if(!box)return;box.replaceChildren();
  if(motionPreference.matches){const im=new Image();im.src="media/home/chassis-end.jpg";im.alt="";box.appendChild(im);return;}
- const v=document.createElement("video");Object.assign(v,{src:"media/home/chassis.mp4",poster:"media/home/chassis-start.jpg",muted:true,playsInline:true,preload:"auto"});v.setAttribute("muted","");v.setAttribute("playsinline","");box.appendChild(v);
- const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){v.play().catch(()=>{});io.disconnect();}},{threshold:.4});io.observe(box);}
+ const v=document.createElement("video");Object.assign(v,{src:"media/home/chassis.mp4",poster:"media/home/chassis-start.jpg",muted:true,loop:true,playsInline:true,preload:"auto"});v.setAttribute("muted","");v.setAttribute("playsinline","");box.appendChild(v);
+ new IntersectionObserver(es=>{if(es[0].isIntersecting){v.play().catch(()=>{});}else v.pause();},{threshold:.25}).observe(box);}
 function homeHero(){const c=homeCopy();return `<section class="hero v4-hero"><canvas id="terrain" aria-hidden="true"></canvas><div class="hero-video" id="heroVideo" aria-hidden="true"></div><div class="v4-scrim" aria-hidden="true"></div>
   <div class="v4-hero-in"><h1 class="v4-display">${c.headline}</h1><div class="v4-hero-foot"><p class="v4-hero-lead">${c.heroLead}</p><a class="fbtn fbtn-p corners" href="#contact">${c.heroCTA} ${FARROW}</a></div></div></section>`;}
 function homeAbout(){const c=homeCopy();return `<section class="sec home-about" id="home-about"><div class="wrap">${secHead(c.aboutLabel,c.aboutTitle,c.aboutLead,"EST. 2022")}<p class="label home-note">${c.numbers}</p>${stats()}<div class="btn-row home-actions"><a class="btn btn-ghost" href="#about">${L().nav.about} ${ARROW}</a></div></div></section>`;}
