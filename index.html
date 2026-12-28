@@ -787,6 +787,19 @@ button.fbtn{background:transparent}
 @media (max-width:900px){.ftr-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1100px){.ftr{padding:64px 32px 40px}.ftr-glow i:first-child{left:-10%;width:120%}}
 @media (max-width:672px){.ftr{padding:56px 16px 32px}.ftr-in{gap:64px}.ftr-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 16px}.ftr-cols a,.ftr-addr{font-size:1rem}.ftr-glow i:first-child{top:auto;bottom:40px;height:240px}.ftr-glow i:last-child{left:20%;top:auto;bottom:80px;width:60%}}
+
+/* v4 interactive 3D model */
+.v4-ov .schem.is3d .art,.v4-ov .schem.is3d .callout{display:none}
+.u3-canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;cursor:grab;touch-action:pan-y;outline:none;z-index:1}
+.u3-drag .u3-canvas{cursor:grabbing}
+.u3-canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--brand-red-text)}
+.u3-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+.u3-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.u3-lines polyline{fill:none;stroke:#ff5a62;stroke-width:1}
+.u3-lines circle{fill:#191919;stroke:#ff5a62;stroke-width:1.5}
+.u3-lab{position:absolute;left:0;top:0;font-family:var(--font-mono);font-size:1rem;letter-spacing:.04em;line-height:1.3;color:#fff;background:#da1e28;padding:4px 8px;white-space:nowrap;will-change:transform}
+.v4-ov .schem .tag,.v4-ov .schem .corner,.v4-ov .schem .scale{z-index:3}
+@media (max-width:672px){.u3-lab{font-size:.75rem;padding:2px 6px}}
 </style>
 </head>
 <body>
@@ -1162,8 +1175,12 @@ function terrain(canvas,opts){if(!canvas)return;const ctx=canvas.getContext("2d"
 window.addEventListener("resize",()=>loops.forEach(l=>l.size()));
 
 /* ---------------- Behaviours ---------------- */
-function bindExplorer(){const ex=$("#explorer");if(!ex)return;let cur=P[0].id;const v4=!!ex.dataset.v4;ex.innerHTML=explorerBody(cur,v4);ex.setAttribute("role","tabpanel");
- const tabs=$$('[role="tab"]');const sel=b=>{cur=b.dataset.p;tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;});ex.setAttribute("aria-labelledby",b.id);ex.innerHTML=explorerBody(cur,v4);bindMotion();};
+let U3=null;
+function mount3d(id){const box=$("#explorer .schem");if(!box||!window.WebGLRenderingContext)return;const p=P.find(x=>x.id===id),d=L().products[id];
+ const go=m=>{if(!box.isConnected)return;m.mount(box,{type:p.type,labels:d.call,sides:CALL[p.type].map(c=>c[2]),reduce:motionPreference.matches,label:(lang==="uk"?"3D-модель ":"3D model of ")+p.name+(lang==="uk"?". Перетягніть або натискайте стрілки, щоб обертати.":". Drag or use arrow keys to rotate.")});};
+ (U3||(U3=import("./js/ugv3d.js"))).then(go).catch(()=>{});}
+function bindExplorer(){const ex=$("#explorer");if(!ex)return;let cur=P[0].id;const v4=!!ex.dataset.v4;ex.innerHTML=explorerBody(cur,v4);ex.setAttribute("role","tabpanel");if(v4)mount3d(cur);
+ const tabs=$$('[role="tab"]');const sel=b=>{cur=b.dataset.p;tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;});ex.setAttribute("aria-labelledby",b.id);ex.innerHTML=explorerBody(cur,v4);if(v4)mount3d(cur);bindMotion();};
  tabs.forEach((b,i)=>{b.id="tab-"+b.dataset.p;b.setAttribute("aria-controls","explorer");b.tabIndex=i===0?0:-1;b.addEventListener("click",()=>sel(b));
   b.addEventListener("keydown",e=>{const k=e.key;let j=-1;if(k==="ArrowRight")j=(i+1)%tabs.length;else if(k==="ArrowLeft")j=(i-1+tabs.length)%tabs.length;else if(k==="Home")j=0;else if(k==="End")j=tabs.length-1;if(j<0)return;e.preventDefault();tabs[j].focus();sel(tabs[j]);});});
  ex.setAttribute("aria-labelledby",tabs[0].id);}
