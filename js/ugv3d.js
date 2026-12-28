@@ -38,18 +38,20 @@ class Kit {
     const g = new T.ExtrudeGeometry(s, { depth: width, bevelEnabled: false });
     return this.put(g, this.m(0, 0, z - width / 2), acc, 20);
   }
-  wheel(r, w, x, y, z, acc) {
-    const s = Math.sign(z) || 1;
-    this.cyl(r, w, x, y, z, "z", acc, 26);
-    this.cyl(r * .62, w * 1.06, x, y, z, "z", false, 22);
-    this.cyl(r * .2, w * 1.16, x, y, z, "z", false, 12);
-    for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; this.box(.025, r * .4, .02, x + Math.sin(a) * r * .41, y + Math.cos(a) * r * .41, z + s * w * .53, false, [0, 0, -a]); }
-    this.cyl(r*.83,w*1.02,x,y,z,"z",acc,32);
-    for(let j=0;j<6;j++){
-      const a=j*Math.PI/3;
-      this.cyl(.012,.018,x+Math.sin(a)*r*.29,y+Math.cos(a)*r*.29,z+s*w*.56,"z",acc,6);
+  wheel(r,w,x,y,z,acc){
+    const side=Math.sign(z);
+    this.cyl(r,w,x,y,z,"z",acc,40);
+    this.cyl(r*.91,w+.024,x,y,z,"z",acc,40);
+    this.cyl(r*.772,w+.037,x,y,z,"z",false,40);
+    this.cyl(r*.698,w+.05,x,y,z,"z",false,40);
+    for(let i=0;i<10;i++){
+      const t=i*Math.PI/5;
+      this.cyl(.015,.014,x+Math.cos(t)*r*.606,y+Math.sin(t)*r*.606,z+side*(w/2+.028),"z",false,6);
     }
-    for (let i = 0; i < 26; i++) { const a = i * Math.PI * 2 / 26; this.box(.05, .03, w * .9, x + Math.sin(a) * r, y + Math.cos(a) * r, z, acc, [0, 0, -a]); }
+    for(let j=0;j<32;j++)for(const row of [-1,1]){
+      const a=(j+row*.2)*Math.PI/16;
+      this.box(.047,.033,w*.476,x+r*Math.sin(a),y+r*Math.cos(a),z+w*row*.235,acc,[0,row*.28,-a]);
+    }
   }
   track(len, h, r, w, x0, y0, z, acc, road = 5) { // belt around a stadium contour
     const L = len / 2, outer = new T.Shape(), hole = new T.Path(), t = .055;
@@ -84,35 +86,12 @@ class Kit {
     const end = L - R, big = R - t - .008;
     this.box(2*end,.14,w*.42,x0,y0+R+.015,z);
     for (const sign of [-1,1]) hub(x0+sign*end,y0+R,big,8);
-    const span=2*(end-big), small=Math.min(span/road*.47,R*.47);
+    const span=2*(end-big), small=Math.min(span/road*.47,R*.54);
     for(let i=0;i<road;i++){
       const px=x0+span*((i+.5)/road-.5), py=y0+t+small;
       this.rod([px,py,z],[px-.075,y0+R+.06,z],.033);
       hub(px,py,small,5);
     }
-  }
-  rails(x0, x1, y, z0, z1, hgt, posts = 4, acc) {
-    const zs = [z0, z1];
-    for (const z of zs) { this.rod([x0, y + hgt, z], [x1, y + hgt, z], .016, acc); this.rod([x0, y + hgt * .5, z], [x1, y + hgt * .5, z], .01, acc); for (let i = 0; i <= posts; i++) { const x = x0 + (x1 - x0) * i / posts; this.rod([x, y, z], [x, y + hgt, z], .014, acc); } }
-    for (const x of [x0, x1]) { this.rod([x, y + hgt, z0], [x, y + hgt, z1], .016, acc); this.rod([x, y + hgt * .5, z0], [x, y + hgt * .5, z1], .01, acc); }
-  }
-  hull(len, yb, yt, w, nose = .22, acc) {
-    const L = len / 2;
-    this.prism([[-L, yb], [L - nose, yb], [L, yb + nose * .7], [L, yt - .08], [L - nose * 1.1, yt], [-L + .05, yt], [-L, yt - .06]], w, 0, acc);
-    for (const s of [-1,1]){
-      for(let i=0;i<4;i++){
-        const span=(len-nose-.14)/4, x=-L+.07+(i+.5)*span;
-        this.box(span-.014,yt-yb-.095,.014,x,(yb+yt)/2,s*(w/2+.006));
-        for(const dx of [-1,1])for(const dy of [-1,1])
-          this.cyl(.01,.012,x+dx*(span/2-.04),(yb+yt)/2+dy*((yt-yb)/2-.085),s*(w/2+.016),"z",false,6);
-      }
-      this.box(.045,.085,.17,L-.002,yt-.14,s*w*.32);
-      for(const dz of [-.038,.038]){
-        this.cyl(.032,.028,L+.026,yt-.14,s*w*.32+dz,"x");
-        this.cyl(.022,.03,L+.029,yt-.14,s*w*.32+dz,"x");
-      }
-    }
-    for(let i=-4;i<=4;i++)this.box(.012,.08,.014,L+.004,yt-.14,i*.026);
   }
   finish() {
     const add = (arrs, mat, Kind = T.LineSegments) => { if (!arrs.length) return; const n = arrs.reduce((s, a) => s + a.length, 0), buf = new Float32Array(n); let o = 0; for (const a of arrs) { buf.set(a, o); o += a.length; } const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(buf, 3)); this.group.add(new Kind(g, mat)); };
@@ -121,94 +100,254 @@ class Kit {
   }
 }
 
-/* ---------- the five platforms (front = +X) ---------- */
-const MODELS = {
-  wheel4(k) { // SCOUT
-    const W = 1.0, r = .3;
-    k.hull(1.9, .26, .62, W, .2);
-    for (const x of [-.62, .62]) for (const z of [-1, 1]) k.wheel(r, .2, x, r, z * (W / 2 + .13), true);
-    k.box(1.5, .03, W * .92, -.1, .635, 0);
-    k.rails(-.85, .65, .65, -W * .46, W * .46, .2, 4);
-    k.rod([-.85, .62, -.3], [-.85, 1.18, -.3], .025); k.box(.1, .07, .1, -.85, 1.22, -.3); k.rod([-.85, 1.25, -.3], [-.85, 1.48, -.3], .006);
-    k.box(.05, .07, .16, .955, .45, -.3); k.box(.05, .07, .16, .955, .45, .3);
-    return [[.62, r + .1, W / 2 + .24], [-.1, .85, W * .46], [-.85, 1.25, -.3]];
-  },
-  track(k) { // ATLAS
-    k.hull(2.21,.28,.72,.91,.22);
-    k.box(2.1,.075,1.43,-.04,.681,0);
-    for (const s of [-1,1]){
-      k.track(2.4,.3,.14,.275,0,.02,s*.59,true);
-      // Equipment lockers with inset panels, latches and tie-down loops
-      for(let i=0;i<4;i++){
-        const x=-.83+i*.49;
-        k.box(.482,.218,.245,x,.805,s*.594);
-        k.box(.472,.024,.25,x,.925,s*.594);
-        k.box(.405,.148,.008,x,.807,s*.719);
-        for(const dx of [-.18,.18]) for(const y of [.752,.86])
-          k.cyl(.009,.012,x+dx,y,s*.726,"z",false,6);
-        k.box(.084,.046,.016,x,.861,s*.731);
-        k.box(.054,.023,.024,x,.866,s*.738);
-        for(const dx of [-.06,.06]) k.box(.017,.038,.018,x+dx,.952,s*.59);
-        k.box(.135,.014,.018,x,.97,s*.59);
-      }
-      k.box(.05,.198,.25,.915,.802,s*.592);
-      for(const dz of [-.054,.054]){
-        k.cyl(.041,.022,.952,.822,s*.592+dz,"x");
-        k.cyl(.028,.027,.957,.822,s*.592+dz,"x");
-      }
-      for(let i=0;i<6;i++)k.box(.018,.008,.155,.55+i*.04,.942,s*.594);
+// Shared faceted nose, skid plate and paired lamps. Front points along +X.
+function chassis(k, length, width, top, wheels=[]) {
+  const l=length/2, z=width/2, y=top, a=.72;
+  k.prism([[-l+.12,y-.59],[l-.14,y-.59],[l,y-.32],[l,y-.24],[l-.27,y],[-l+.05,y],[-l,y-.14]],width-.24);
+  k.prism([[-l+.05,y-.24],[l,y-.24],[l-.25,y],[-l+.05,y],[-l,y-.14]],width);
+  k.box(length-.36,.035,width-.04,-.12,y+.01,0);
+  // Front plate and radiator louvers, placed on the sloping face
+  function front(w,h,d,x,py,pz,angle=a,acc=false){
+    k.box(w,h,d,l+x,y+py,pz,acc,[0,0,angle]);
+  }
+  front(.028,.195,.51,-.115,-.12,0);
+  for(let j=-2;j<=2;j++)front(.015,.018,.465,-.097-j*.021,-.115+j*.023,0);
+  for(let j=-2;j<=2;j++)front(.018,.175,.036,-.053,-.447,j*.126,-.48);
+  for(const s of [-1,1]){
+    front(.026,.17,.176,-.108,-.12,s*(z-.158));
+    for(const dz of [-.034,.034])front(.027,.116,.041,-.091,-.105,s*(z-.158)+dz);
+    front(.064,.085,.065,-.06,-.46,s*(z-.21),-.48);
+    k.put(new T.TorusGeometry(.047,.011,5,18),k.m(l-.024,y-.523,s*(z-.21),0,Math.PI/2,0),false,38);
+    for(let i=0;i<7;i++){
+      const px=-l+.12+i*(length-.48)/6;
+      k.cyl(.014,.012,px,y-.16,s*z,"z",false,6);
     }
-    for(let i=0;i<14;i++) k.box(.13,.018,.935,-1.01+i*.14,.73,0);
-    for(const x of [-1.07,.89]){
-      for(const y of [.76,.85,.94]) k.box(.04,.029,.95,x,y,0);
-      for(const z of [-.45,-.21,.21,.45])k.box(.048,.235,.035,x,.84,z);
+    for(const x of wheels){
+      k.cyl(.09,z*1.65,x,.445,0);
+      k.prism([[x-.54,y-.24],[x-.425,y-.059],[x+.38,y-.059],[x+.53,y-.24],
+        [x+.49,y-.24],[x+.35,y-.104],[x-.4,y-.104],[x-.5,y-.24]],.345,s*(z-.02));
+      k.wheel(.416,.294,x,.44,s*(z+.012),true);
     }
-    k.box(.22,.12,.285,.887,.993,.31);
-    k.box(.24,.014,.3,.887,1.056,.31);
-    for(const z of [.24,.38])k.cyl(.032,.016,1.003,.997,z,"x",true);
-    k.box(.043,.08,.043,.82,1.104,.41);
-    k.rod([.82,1.14,.41],[.75,1.355,.41],.006);
-    return [[-.44,.753,-.07],[.91,.31,-.73],[.89,1.046,.32]];
+  }
+}
+function carrier(k,length=3.48){
+  chassis(k,length,1.32,.966);
+  for(const s of [-1,1]) {
+    k.track(length-.28,.4,.15,.276,-.088,.03,.532*s,true,4);
+    k.box(length-.56,.048,.312,-.135,.745,s*.524);
+    for(let i=0;i<3;i++)k.cyl(.068,.225,-.84+i*.75,.58,s*.53,"z",true);
+  }
+}
+function bed(k,front,back=-1.665){
+  const len=front-back,mid=(front+back)/2;
+  k.box(len,.045,1.235,mid,1.01,0);
+  for(let i=0;i<17;i++)k.box(.012,.013,1.115,back+.065+i*(len-.13)/16,1.037,0);
+  for(const s of [-1,1]){
+    k.box(len,.092,.049,mid,1.074,s*.596);
+    k.box(len,.042,.047,mid,1.296,s*.596);
+    for(let i=0;i<=6;i++){
+      const x=back+.02+i*(len-.04)/6;
+      k.box(.04,.229,.042,x,1.186,s*.596);
+      k.cyl(.011,.015,x,1.067,s*.624,"z",false,6);
+      if(i%2===1)k.box(.106,.052,.032,x,1.006,s*.628);
+    }
+  }
+  for(const x of [front,back]){
+    k.box(.04,.092,1.232,x,1.074,0);
+    k.box(.04,.042,1.232,x,1.296,0);
+    k.box(.038,.2,.042,x,1.177,0);
+  }
+}
+function mast(k,x,y,z,h){
+  k.box(.105,.043,.104,x,y+.02,z);
+  k.box(.044,h,.047,x,y+h/2,z);
+  k.box(.118,.084,.17,x,y+h,z);
+  for(const dz of [-.036,.036])k.cyl(.026,.027,x+.064,y+h,z+dz,"x",false,14);
+}
+function antenna(k,x,y,z,h){
+  k.cyl(.031,.12,x,y+.06,z,"y",false,8);
+  k.rod([x,y+.1,z],[x,y+h,z],.008);
+}
+function cargo(k,x,y,w,d,h){
+  const l=w/2;
+  k.prism([[x-l+.04,y],[x-l,y+.04],[x-l,y+h-.052],[x-l+.056,y+h],[x+l-.056,y+h],
+    [x+l,y+h-.052],[x+l,y+.04],[x+l-.04,y]],d);
+  k.box(w+.012,.028,d+.012,x,y+h*.58,0);
+  for(const s of [-1,1]){
+    const px=x+s*w*.29;
+    k.box(.064,.014,d+.036,px,y+h+.009,0);
+    for(const side of [-1,1]){
+      k.box(.064,h+.017,.014,px,y+h/2,side*(d/2+.012));
+      k.box(.05,.061,.025,px,y+h*.58,side*(d/2+.022));
+    }
+  }
+  for(let j=-2;j<=2;j++)k.box(.022,.012,d*.92,x+j*w*.102,y+h+.006,0);
+}
+// Extrude the articulated links along their local axes.
+function bar(k,a,b,thickness,depth,z=0,accent=false){
+  k.box(Math.hypot(b[0]-a[0],b[1]-a[1]),thickness,depth,(a[0]+b[0])/2,(a[1]+b[1])/2,z,accent,
+    [0,0,Math.atan2(b[1]-a[1],b[0]-a[0])]);
+}
+function joint(k,p,r,depth){
+  for(const s of [1,.76,.38])k.cyl(r*s,depth+(1-s)*.07,...p,0,"z",false,24);
+}
+function pedestal(k,x,y){
+  for(const [r,dy,h] of [[.28,.045,.09],[.225,.115,.064],[.198,.159,.028]])
+    k.cyl(r,h,x,y+dy,0,"y",false,24);
+  for(let i=0;i<10;i++){
+    const a=i*Math.PI/5;
+    k.cyl(.014,.019,x+Math.cos(a)*.248,y+.1,Math.sin(a)*.248,"y",false,6);
+  }
+}
+const MODELS={
+  track(k){ // Scout
+    carrier(k);bed(k,1.32);
+    mast(k,1.31,1.305,-.584,.298);
+    return [[-.8,1.29,.596],[.82,.24,.679],[1.31,1.61,-.584]];
   },
-  evac(k) { // LIFELINE
-    const W = .9;
-    k.hull(2.3, .3, .66, W, .26);
-    for (const z of [-1, 1]) k.track(2.6, .3, .14, .26, 0, .02, z * (W / 2 + .15), false, 6);
-    for (const x of [-.75, -.15, .45]) for (const z of [-1, 1]) k.rod([x, .66, z * .3], [x, .84, z * .3], .03, true);
-    k.box(1.6, .03, W + .3, -.15, .86, 0);
-    for (const z of [-.25, .25]) { k.box(1.5, .05, .42, -.15, .91, z); k.rod([-.9, .96, z - .2], [.6, .96, z - .2], .012); k.rod([-.9, .96, z + .2], [.6, .96, z + .2], .012); }
-    for (const x of [-.85, -.15, .55]) { const pts = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * i / 8; pts.push([x, .88 + Math.sin(a) * .5, Math.cos(a) * (W / 2 + .12)]); } for (let i = 1; i < pts.length; i++) k.rod(pts[i - 1], pts[i], .018); }
-    k.rod([-.85, 1.38, 0], [.55, 1.38, 0], .016); k.rod([-.85, 1.24, .38], [.55, 1.24, .38], .012); k.rod([-.85, 1.24, -.38], [.55, 1.24, -.38], .012);
-    return [[-.15, .95, .25], [.45, .74, .3], [-.15, 1.38, 0]];
+  wheel4(k){ // Atlas
+    chassis(k,2.61,1.29,1.102,[-.815,.815]);
+    for(const s of [-1,1]){
+      const z=s*.56;
+      k.rod([-1.23,1.266,z],[.6,1.266,z],.024);
+      for(const x of [-1.23,-.52,.53])k.rod([x,1.102,z],[x+.048,1.266,z],.022);
+      k.box(.052,.02,.32,.903,1.138,s*.345);
+    }
+    k.rod([-1.23,1.266,-.56],[-1.23,1.266,.56],.023);
+    k.box(.512,.021,1.013,.77,1.14,0);
+    for(const x of [.565,.969])for(const z of [-.447,.447])k.cyl(.021,.018,x,1.157,z,"y",false,6);
+    for(const side of [-1,1]){
+      k.prism([[-.29,.898],[.29,.898],[.232,.543],[-.232,.543]],.082,side*.552);
+      k.box(.45,.036,.103,0,.551,side*.552);
+    }
+    cargo(k,-.568,1.139,.897,.83,.292);
+    antenna(k,.343,1.134,-.432,.928);
+    mast(k,.621,1.134,-.457,.252);
+    return [[.815,.44,.813],[-.56,1.446,.24],[.622,1.386,-.457]];
   },
-  heavy(k) { // TITAN
-    const W = 1.1;
-    k.hull(2.7, .34, .86, W, .28);
-    for (const z of [-1, 1]) { k.track(3.1, .36, .16, .34, 0, .02, z * (W / 2 + .19), true, 6); k.box(2.4, .06, .05, 0, .5, z * (W / 2 + .01)); }
-    k.box(2.2, .04, W + .6, .1, .88, 0);
-    k.rails(-.4, 1.15, .9, -(W + .6) / 2, (W + .6) / 2, .16, 4);
-    k.cyl(.2, .14, -.95, .97, 0, "y", true, 10); k.box(.22, .32, .22, -.95, 1.17, 0, true);
-    k.rod([-.95, 1.3, 0], [-.4, 1.95, 0], .05, true); k.rod([-.4, 1.95, 0], [.55, 1.6, 0], .04, true);
-    k.cyl(.07, .18, -.4, 1.95, 0, "z"); k.rod([.55, 1.6, 0], [.55, 1.25, 0], .006); k.box(.1, .08, .06, .55, 1.22, 0, true);
-    return [[-.4, 1.95, 0], [.4, .7, W / 2 + .02], [1.18, .45, W / 2 + .36]];
+  evac(k){ // Lifeline
+    carrier(k,3.54);
+    for(const s of [-1,1]){
+      for(const x of [-1.27,-.27,.79])k.cyl(.068,.111,x,1.035,s*.405,"y",false,8);
+      const z=s*.537;
+      for(const y of [1.14,1.29])k.rod([-1.4,y,z],[1.26,y,z],.024);
+      for(const x of [-1.4,-.72,.42,1.26]){
+        k.rod([x,1.026,z],[x-.044,1.29,z],.024);
+        k.box(.084,.082,.05,x,1.052,z);
+      }
+      k.box(.15,.044,.015,-.12,.856,s*.666,true);
+      k.box(.044,.15,.015,-.12,.856,s*.666,true);
+      antenna(k,-1.56,1,s*.48,s>0 ? .67 : .81);
+    }
+    k.box(2.903,.061,1.034,-.121,1.12,0);
+    k.box(2.114,.124,.893,-.251,1.214,0);
+    k.box(.55,.115,.884,-1.33,1.342,0,false,[0,0,-.49]);
+    for(const x of [-.77,-.155,.46])k.box(.116,.147,.913,x,1.215,0);
+    cargo(k,1.01,1.154,.43,.843,.22);
+    return [[-1.286,1.396,.24],[.79,1.056,.409],[.477,1.295,.537]];
   },
-  rescue(k) { // PHOENIX
-    const W = 1.0, r = .27;
-    k.hull(2.2, .28, .7, W, .24);
-    for (const x of [-.75, 0, .75]) for (const z of [-1, 1]) k.wheel(r, .22, x, r, z * (W / 2 + .14), true);
-    k.box(1.8, .03, W * .92, -.1, .715, 0);
-    k.cyl(.13, .1, .55, .77, 0, "y", true, 10); k.rod([.55, .82, 0], [.85, 1.25, 0], .035, true); k.cyl(.05, .12, .85, 1.25, 0, "z");
-    k.rod([.85, 1.25, 0], [1.25, 1.02, 0], .03, true); k.box(.07, .14, .16, 1.28, .95, 0, true);
-    k.rod([-.75, .72, 0], [-.75, 1.45, 0], .03, true); k.box(.16, .1, .26, -.75, 1.5, 0, true); k.cyl(.035, .03, -.66, 1.5, .07, "x"); k.cyl(.035, .03, -.66, 1.5, -.07, "x");
-    k.box(.04, .05, .18, -.75, 1.38, .16);
-    return [[1.05, 1.15, 0], [-.75, 1.52, .13], [.75, r + .05, W / 2 + .26]];
+  heavy(k){ // Titan
+    carrier(k,3.56);bed(k,.675);
+    pedestal(k,1.036,1.008);
+    const a=[1.036,1.302],b=[.112,2.073],c=[-1.126,1.67];
+    k.box(.249,.228,.234,1.036,1.23,0);
+    bar(k,a,b,.176,.169);bar(k,b,c,.135,.144);
+    bar(k,[-.56,1.846],c,.099,.152);
+    for(const s of [-1,1]){
+      const z=s*.115;
+      k.rod([1.112,1.378,z],[.525,1.971,z],.034);
+      k.rod([.534,1.964,z],[.316,2.035,z],.018);
+      k.rod([-.031,2.148,z],[-.73,1.928,z],.021);
+      k.rod([-.716,1.932,z],[-1.131,1.727,z],.012);
+      bar(k,[.872,1.267],[.43,1.633],.048,.043,z);
+    }
+    joint(k,a,.115,.282);joint(k,b,.119,.28);joint(k,c,.064,.189);
+    k.rod([-1.125,1.66,0],[-1.125,1.413,0],.012);
+    k.box(.057,.078,.067,-1.125,1.409,0);
+    k.put(new T.TorusGeometry(.055,.015,6,15,5.03),k.m(-1.12,1.322,0,0,0,1.51),false,34);
+    return [[.112,2.073,.142],[-.71,1.008,.603],[.75,.273,.67]];
+  },
+  rescue(k){ // Phoenix
+    chassis(k,3.264,1.261,1.079,[-1.034,0,1.034]);
+    for(const s of [-1,1]){
+      const z=s*.49;
+      antenna(k,-1.424,1.29,z,.795);
+      k.box(1.04,.246,.564,-.966,1.229,s*.29);
+      k.box(.977,.028,.522,-.968,1.36,s*.29);
+      for(const x of [-1.43,-.5])k.box(.052,.211,.049,x,1.237,s*.577,true);
+      k.box(.211,.067,.03,-.97,1.226,s*.58);
+    }
+    mast(k,-.203,1.092,.429,1.025);
+    for(const [r,y,h] of [[.104,1.23,.24],[.073,1.524,.41],[.085,1.705,.051],[.05,1.898,.353]])
+      k.cyl(r,h,-.203,y,.429,"y",false,12);
+    k.box(.236,.14,.296,-.203,2.132,.429);
+    for(const dz of [-.069,.069]){
+      k.cyl(.048,.056,-.074,2.132,.429+dz,"x");
+      k.cyl(.03,.062,-.069,2.132,.429+dz,"x");
+      k.box(.083,.059,.104,-.167,1.922,.429+dz);
+    }
+    pedestal(k,.481,1.109);
+    // The wrist projects beyond the body in the studio pose.
+    const arm=new Kit();
+    const a=[.485,1.387],b=[.924,1.918],c=[1.579,1.755];
+    bar(arm,a,b,.144,.125);bar(arm,b,c,.113,.144);
+    for(const z of [-.088,.088]){
+      bar(arm,[.457,1.509],[.808,1.938],.035,.028,z);
+      arm.rod([.944,2.004,z],[1.484,1.859,z],.016);
+    }
+    joint(arm,a,.126,.258);joint(arm,b,.091,.207);
+    bar(arm,c,[1.847,1.691],.078,.097);
+    arm.cyl(.089,.061,1.63,1.745,0,"x",true,10);
+    for(const s of [-1,1]){
+      const p=[1.815,1.695],q=[1.928,1.694+s*.149],r=[2.118,1.694+s*.147],u=[2.209,1.694+s*.088];
+      bar(arm,p,q,.05,.068);bar(arm,q,r,.045,.063);bar(arm,r,u,.033,.046);
+    }
+    joint(arm,[1.821,1.69],.053,.144);
+    const pose=k.m(.485,0,0,0,.45).multiply(new T.Matrix4().makeScale(1.16,1,1)).multiply(k.m(-.485,0,0));
+    for(const key of ["faces","a","l","f"])for(const array of arm[key]){
+      new T.BufferAttribute(array,3).applyMatrix4(pose);
+      k[key].push(array);
+    }
+    return [new T.Vector3(1.821,1.693,.074).applyMatrix4(pose).toArray(),[-.203,2.13,.478],[1.034,.447,.815]];
   }
 };
 
-
 // Reuse one WebGL context across all tabs. Each model is one depth mesh
 // plus a small number of line batches, even for the individual track links.
+// Measured bounds of the original UI-kit renders at a common width of 298.
+// [left, top, right, bottom, yaw, elevation]. Source images stay uncropped.
+const views={
+  scout:[30,139,271,278,-.813,.256],
+  atlas:[44,52,252,217,-.775,.295],
+  lifeline:[32,57,267,231,-.809,.294],
+  titan:[34,68,257,231,-.78,.26],
+  phoenix:[36,82,272,243,-.76,.245]
+};
 let V;
+let preferPhoto=false;
+function fitPhoto(){
+  const [left,top,right,bottom]=V.view;
+  const ratio=Math.min(V.w*.82/(right-left),(V.h-122)/(bottom-top),V.h*.65/(bottom-top));
+  V.image.style.width=298*ratio+"px";
+  V.image.style.left=(V.w-(left+right)*ratio)/2+"px";
+  V.image.style.top=(V.h-(top+bottom)*ratio)/2+"px";
+  V.photoWidth=(right-left)*ratio;
+  V.photoHeight=(bottom-top)*ratio;
+}
+function changeMode(on){
+  if(on===V.photo)return;
+  spin(false);
+  const {box,mode,controls,el}=V;
+  if(on)V.pose=[V.zoom,V.dx,V.dy];
+  V.photo=preferPhoto=on;
+  if(on)zoom(1);
+  else {zoom(V.pose[0]);V.dx=V.pose[1];V.dy=V.pose[2]}
+  box.classList.toggle("is-photo",on);
+  mode.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(Boolean(i)===on)));
+  controls.spin.hidden=controls.labels.hidden=on;
+  el.setAttribute("aria-label",on?V.alt:V.label);
+  draw();
+}
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 const icons={
   minus:"M5 12h14", plus:"M5 12h14M12 5v14",
@@ -238,7 +377,7 @@ function size(){
   V.w=w;V.h=h;
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
   renderer.setSize(w,h,false);
-  cam.aspect=w/h;
+  cam.aspect=w/h;fitPhoto();
   draw();
 }
 function updateButton(key,name,title){
@@ -261,11 +400,12 @@ function zoom(value){
 }
 function reset(){
   spin(false);
-  V.model.rotation.y=V.type==="track"?-2.24:-.83;
-  V.pitch=V.type==='track' ? .273 : .32;
+  if(!V.photo)V.model.rotation.y=V.view[4];
+  if(!V.photo)V.pitch=V.view[5];
   zoom(1);
 }
 function turn(x,y){
+  if(V.photo){V.dx+=x*V.w*.4;V.dy+=y*V.h*.4;schedule();return}
   V.model.rotation.y+=x;
   V.pitch=clamp(V.pitch+y,-.45,1.52);
   schedule();
@@ -275,7 +415,7 @@ function viewer(){
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"low-power"});
   const el=renderer.domElement;
   el.className="u3-canvas";el.tabIndex=0;
-  V={renderer,el,scene:new T.Scene(),cam:new T.PerspectiveCamera(26,1,.05,100),last:0,points:new Map()};
+  V={renderer,el,scene:new T.Scene(),cam:new T.PerspectiveCamera(14,1,.05,100),last:0,points:new Map()};
   V.io=new IntersectionObserver(entries=>{
     for(const e of entries)if(e.target===V.box){V.visible=e.isIntersecting;schedule()}
   });
@@ -300,7 +440,7 @@ function viewer(){
       const after=pair();
       zoom(V.zoom*after.span/before.span);
       V.dx+=after.x-before.x;V.dy+=after.y-before.y;
-    }else if(e.shiftKey&&V.zoom>1){
+    }else if(V.photo||e.shiftKey&&V.zoom>1){
       V.dx+=e.clientX-old.x;V.dy+=e.clientY-old.y;schedule();
     }else turn((e.clientX-old.x)*5/V.w,(e.clientY-old.y)*3/V.h);
   });
@@ -324,20 +464,44 @@ function viewer(){
     e.preventDefault();spin(false);
   });
 }
+// Fit the resting projection once so that the two silhouettes crossfade in place.
+// Store dimensions relative to viewport height so resizing does not re-scan vertices.
+function measureView(cam,model){
+  cam.clearViewOffset();
+  cam.zoom=1;
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld();
+  model.updateMatrixWorld(true);
+  const projection=cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse).multiply(model.matrixWorld);
+  const positions=model.children[0].geometry.attributes.position;
+  const bounds=new T.Box2(),p=new T.Vector3();
+  for(let i=0;i<positions.count;i++){
+    p.fromBufferAttribute(positions,i).applyMatrix4(projection);
+    p.x*=cam.aspect;
+    bounds.expandByPoint(p);
+  }
+  return {mid:bounds.getCenter(new T.Vector2()),span:bounds.getSize(new T.Vector2())};
+}
 function draw(){
   const {cam,model,center,w,h,zoom:z}=V;
   if(!model||!w||!h)return;
-  // A perspective camera with optical zoom keeps near details in focus
-  // without clipping through the vehicle. Reserve space for the controls.
-  const height=V.height*Math.cos(V.pitch)+V.width*Math.abs(Math.sin(V.pitch))*(V.type==="track" ? .76 : .9);
-  const frame=Math.max(V.width/(cam.aspect*.91),height/(h<420 ? .64 : .76));
-  const dist=frame/(2*Math.tan(cam.fov*Math.PI/360))+.13*V.width;
+  if(V.photo){
+    const mx=Math.max(0,(V.photoWidth*z-w*.9)/2),my=Math.max(0,(V.photoHeight*z-h*.8)/2);
+    V.dx=clamp(V.dx,-mx,mx);V.dy=clamp(V.dy,-my,my);
+    V.surface.style.transform="translate("+V.dx+"px,"+V.dy+"px) scale("+z+")";
+    return;
+  }
+  const dist=V.width*3.65;
   cam.position.set(0,center.y+Math.sin(V.pitch)*dist,Math.cos(V.pitch)*dist);
   cam.lookAt(0,center.y,0);
-  cam.zoom=z;
+  const {mid,span}=V.projection??=measureView(cam,model);
+  const fit=Math.min(V.photoWidth/span.x,V.photoHeight/span.y);
+  // Leave space for the full length when inspecting from above.
+  const tilt=Math.max(0,Math.abs(V.pitch)-V.view[5]);
+  cam.zoom=2*fit*z/(h*(1+.54*Math.sin(tilt)));
   V.dx=clamp(V.dx,-w*(z-1)*.44,w*(z-1)*.44);
   V.dy=clamp(V.dy,-h*(z-1)*.44,h*(z-1)*.44);
-  cam.setViewOffset(w,h,-V.dx,-V.dy+(V.type==="track" ? .064 : .035)*Math.min(w,h),w,h);
+  cam.setViewOffset(w,h,-V.dx+mid.x*h*.5*cam.zoom,-V.dy-mid.y*h*.5*cam.zoom,w,h);
   V.renderer.render(V.scene,cam);
   if(V.layer.hidden)return;
   const positions=V.labs.map((lab,i)=>{
@@ -349,7 +513,7 @@ function draw(){
   const pad=w<520?12:22;
   for(const a of positions){
     const {lab,x,y}=a,low=a.i===bottom;
-    const left=low?(y>h-115 ? x>w/2 : x<w/2):a===top[0];
+    const left=low?(w<490 || (y>h-115 ? x>w/2 : x<w/2)):a===top[0];
     const width=lab.el.offsetWidth,ht=lab.el.offsetHeight;
     const lx=left?pad:w-width-pad;
     const ly=low?h-ht-(h<420?63:76):Math.max(56,h*.145);
@@ -363,7 +527,7 @@ function draw(){
   }
 }
 
-export function mount(box,{type,labels,lang,label}){
+export function mount(box,{id,type,labels,lang,label}){
   if(!MODELS[type])return;
   try{viewer()}catch{return}
   if(V.model){
@@ -372,7 +536,9 @@ export function mount(box,{type,labels,lang,label}){
     V.model.traverse(o=>o.geometry?.dispose());
     V.points.clear();
   }
-  V.box=box;V.type=type;V.visible=false;
+  V.box=box;V.type=type;V.visible=false;V.photo=false;
+  V.view=views[id];V.label=label;
+  V.alt=(lang==="uk"?"Студійний рендер ":"Studio render of ")+id.toUpperCase();
   const kit=new Kit();
   const anchors=MODELS[type](kit);
   V.model=kit.finish();
@@ -381,7 +547,7 @@ export function mount(box,{type,labels,lang,label}){
   const extent=bounds.getSize(new T.Vector3());
   V.center=bounds.getCenter(new T.Vector3());
   V.width=Math.hypot(extent.x,extent.z);
-  V.height=extent.y;
+  V.projection=null;
   V.anchors=anchors.map(a=>new T.Vector3(...a));
   V.el.setAttribute("aria-label",label);
   const uk=lang==="uk";
@@ -401,6 +567,27 @@ export function mount(box,{type,labels,lang,label}){
     const line=document.createElementNS(svg.namespaceURI,"polyline"),dot=document.createElementNS(svg.namespaceURI,"circle");
     dot.setAttribute("r",3);svg.append(line,dot);return {el,line,dot};
   });
+  const panel=document.createElement("div");
+  panel.className="u3-render";
+  const surface=V.surface=document.createElement("div");
+  const image=V.image=new Image();image.alt="";image.draggable=false;
+  surface.append(image);panel.append(surface);
+  const switcher=document.createElement("div");
+  switcher.className="u3-mode";switcher.setAttribute("role","group");
+  switcher.setAttribute("aria-label",uk?"Вигляд моделі":"Model view");
+  V.mode=(uk?["Креслення","Рендер"]:["Drawing","Render"]).map((name,i)=>{
+    const btn=document.createElement("button");btn.type="button";btn.textContent=name;
+    btn.setAttribute("aria-pressed",String(i===0));btn.disabled=i===1;
+    btn.onclick=()=>changeMode(i===1);
+    switcher.append(btn);return btn;
+  });
+  image.onload=()=>{
+    if(V.box!==box)return;
+    V.mode[1].disabled=false;
+    if(preferPhoto)changeMode(true);
+  };
+  image.onerror=()=>{switcher.hidden=true};
+  image.src="media/home/p-"+id+".jpg";
   const bar=document.createElement("div");
   bar.className="u3-tools";
   bar.innerHTML='<span>'+icon("orbit")+'360°</span>';
@@ -428,6 +615,6 @@ export function mount(box,{type,labels,lang,label}){
     parent.prepend(box);parent.style.minHeight="";updateButton("expand","expand",V.ui.expand);
     V.controls.expand.focus({preventScroll:true});size();
   });
-  box.prepend(V.el);box.append(layer,bar);box.classList.add("is3d");
+  box.prepend(V.el);box.append(layer,panel,switcher,bar);box.classList.add("is3d");
   reset();V.io.observe(box);V.ro.observe(box);size();
 }
