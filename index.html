@@ -794,6 +794,21 @@ button.fbtn{background:transparent}
 .u3-drag .u3-canvas{cursor:grabbing}
 .u3-canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--brand-red-text)}
 .u3-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+.u3-photo{position:absolute;inset:0;z-index:2;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s var(--ease),visibility 0s linear .7s}
+.u3-photo img{position:absolute;max-width:none;height:auto;transform:scale(1.04);filter:blur(10px);transition:transform 1s var(--ease),filter .8s var(--ease);-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent);mask-image:radial-gradient(closest-side,#000 78%,transparent)}
+.u3-on .u3-photo{opacity:1;visibility:visible;transition:opacity .7s var(--ease),visibility 0s}
+.u3-on .u3-photo img{transform:none;filter:none}
+.u3-canvas{transition:opacity .6s var(--ease)}
+.u3-on .u3-canvas{opacity:0}
+.u3-layer{transition:opacity .3s var(--ease)}
+.u3-turning .u3-layer{opacity:0}
+.v4-ov .schem .scale{transition:opacity .3s var(--ease)}
+.v4-ov .schem.u3-turning .scale{opacity:0}
+.v4-ov .schem .u3-view{position:absolute;top:12px;right:12px;z-index:4;width:auto!important;min-height:40px;font-size:1rem;gap:12px;padding:0 12px}
+.v4-ov .schem .u3-view:hover svg{transform:none}
+.v4-ov .schem.u3-on .u3-view{color:#b3141d;--c-color:#b3141d;--b-op:.14;--b-op-h:.24}
+@media (max-width:640px){.v4-ov .schem .u3-view{min-height:32px;font-size:.8125rem;gap:8px;padding:0 8px;top:8px;right:8px}}
+@media (prefers-reduced-motion:reduce){.u3-photo,.u3-photo img,.u3-canvas,.u3-layer{transition-duration:.15s!important}.u3-photo img{filter:none;transform:none}}
 .u3-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .u3-lines polyline{fill:none;stroke:#ff5a62;stroke-width:1}
 .u3-lines circle{fill:#191919;stroke:#ff5a62;stroke-width:1.5}
@@ -1176,8 +1191,13 @@ window.addEventListener("resize",()=>loops.forEach(l=>l.size()));
 
 /* ---------------- Behaviours ---------------- */
 let U3=null;
-function mount3d(id){const box=$("#explorer .schem");if(!box||!window.WebGLRenderingContext)return;const p=P.find(x=>x.id===id),d=L().products[id];
- const go=m=>{if(!box.isConnected)return;m.mount(box,{type:p.type,labels:d.call,sides:CALL[p.type].map(c=>c[2]),reduce:motionPreference.matches,label:(lang==="uk"?"3D-модель ":"3D model of ")+p.name+(lang==="uk"?". Перетягніть або натискайте стрілки, щоб обертати.":". Drag or use arrow keys to rotate.")});};
+/* 3D drawing follows each product's render; Scout and Atlas renders show each other's chassis type */
+const SHAPE={scout:"track",atlas:"wheel4",lifeline:"evac",titan:"heavy",phoenix:"rescue"};
+const RENDER={scout:{rect:[90,420,818,849],size:[900,1328],bg:"#f1f1f1"},atlas:{rect:[134,157,761,676],size:[900,1101],bg:"#f4f4f4"},lifeline:{rect:[97,184,807,705],size:[900,1088],bg:"#f1f1f1"},titan:{rect:[101,207,779,713],size:[900,1064],bg:"#ececee"},phoenix:{rect:[110,249,818,751],size:[900,1133],bg:"#f2f2f0"}};
+function mount3d(id){const box=$("#explorer .schem");if(!box||!window.WebGLRenderingContext)return;const p=P.find(x=>x.id===id),uk=lang==="uk",shape=SHAPE[id]||p.type,own=P.find(x=>x.type===shape)||p,d=L().products[own.id],r=RENDER[id];
+ const go=m=>{if(!box.isConnected)return;const ok=m.mount(box,{type:shape,labels:d.call,sides:CALL[shape].map(c=>c[2]),reduce:motionPreference.matches,label:(uk?"3D-модель ":"3D model of ")+p.name+(uk?". Перетягніть або натискайте стрілки, щоб обертати.":". Drag or use arrow keys to rotate."),
+  photo:r&&{src:`media/home/p-${id}.jpg`,alt:p.name,rect:r.rect,size:r.size,bg:r.bg,texts:uk?["Зовнішній вигляд","3D-креслення"]:["Exterior view","3D drawing"]}});
+  const tg=box.querySelector(".tag");if(ok!==false&&tg)tg.textContent=d.tag;};
  (U3||(U3=import("./js/ugv3d.js"))).then(go).catch(()=>{});}
 function bindExplorer(){const ex=$("#explorer");if(!ex)return;let cur=P[0].id;const v4=!!ex.dataset.v4;ex.innerHTML=explorerBody(cur,v4);ex.setAttribute("role","tabpanel");if(v4)mount3d(cur);
  const tabs=$$('[role="tab"]');const sel=b=>{cur=b.dataset.p;tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;});ex.setAttribute("aria-labelledby",b.id);ex.innerHTML=explorerBody(cur,v4);if(v4)mount3d(cur);bindMotion();};
