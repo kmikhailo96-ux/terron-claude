@@ -187,7 +187,7 @@ function frame(t) {
 function draw() {
   const { cam, model, center } = V; if (!model) return;
   model.rotation.y = V.yaw;
-  const fit = V.radius / Math.sin(cam.fov * Math.PI / 360) / Math.min(1, cam.aspect) * .8;
+  const fit = V.radius / Math.sin(cam.fov * Math.PI / 360) / Math.min(1, cam.aspect) * .92;
   cam.position.set(center.x, center.y + Math.sin(V.pitch) * fit, center.z + Math.cos(V.pitch) * fit);
   cam.lookAt(center);
   V.renderer.render(V.scene, cam);
