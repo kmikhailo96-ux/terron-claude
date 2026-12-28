@@ -323,6 +323,66 @@ const views={
   titan:[34,68,257,231,-.78,.26],
   phoenix:[36,82,272,243,-.76,.245]
 };
+// Native coordinates of the five 900px-wide studio shots. The first path
+// separates the tyre/track contact line from the soft shadow underneath.
+// The second keeps lights and bright markings out of the backdrop key.
+const studio = {
+  scout: [
+    "M0 340H900V685L815 696Q807 763 754 774Q721 782 695 770L638 786H621L566 795Q535 838 467 831L140 695Q102 682 88 611H0Z",
+    "M580 661l31 -5 9 36 -29 4Z M775 632l25 -5 10 29 -25 7Z M620 750h19v36h-19Z M742 733h18v33h-18Z"
+  ],
+  atlas: [
+    "M0 100H900V475L745 488Q742 572 675 578Q649 581 627 570L609 575 571 565 548 572Q536 654 468 652Q398 648 380 517L341 505 288 516Q272 586 221 586Q153 583 134 508H0Z",
+    "M610 453l27 -7 2 31 -27 6Z M733 412l19 -6 2 29 -20 5Z M611 540h18v30h-18Z M715 501h14v34h-14Z"
+  ],
+  lifeline: [
+    "M0 120H900V567L792 584 778 623Q734 652 682 647L665 655 614 665Q576 699 535 695L149 574Q111 562 103 505H0Z",
+    "M303 438h37v39h-37Z M647 548l29 -7 3 35 -29 7Z M775 520l22 -5 3 29 -21 6Z M652 616h26v37h-26Z M764 588h17v33h-17Z"
+  ],
+  titan: [
+    "M0 140H900V550L776 575Q769 654 677 646L654 640 602 659 542 669Q498 701 452 695L151 580Q115 569 99 490H0Z",
+    "M558 548l27 -6 8 27 -28 6Z M739 516l25 -4 8 25 -24 5Z M591 628h20v29h-20Z M706 610h17v26h-17Z"
+  ],
+  phoenix: [
+    "M0 190H900V560L709 598Q702 688 645 690Q613 692 598 672L554 681 480 680Q463 729 419 730Q367 729 348 648Q332 692 289 693Q242 691 227 630Q211 660 178 660Q130 658 116 603H0Z",
+    "M519 552l28 -5 3 28 -28 6Z M674 528l23 -5 4 26 -25 6Z M344 324l16-2 0 13-15 2Z M399 322l15-1-2 12-14 1Z M541 646h19v34h-19Z M672 623h17v31h-17Z"
+  ]
+};
+// Compose the original JPG in the browser. Its lower layer darkens the
+// studio floor, while the keyed layer retains the original surface detail.
+function studioView(image,id){
+  const [footprint,highlights]=studio[id];
+  const frame=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  const h=image.naturalHeight;
+  frame.setAttribute("viewBox","0 0 900 "+h);
+  frame.setAttribute("aria-hidden","true");
+  frame.innerHTML=`
+    <defs>
+      <image id="u3-shot" width="900" height="${h}" href="${image.getAttribute('src')}"/>
+      <clipPath id="u3-body"><path d="${footprint}"/></clipPath>
+      <clipPath id="u3-lights"><path d="${highlights}"/></clipPath>
+      <filter id="u3-shade" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feColorMatrix values="0 0 0 0 0
+                               0 0 0 0 0
+                               0 0 0 0 0
+                               -.23 -.55 -.22 .88 0"/>
+      </filter>
+      <filter id="u3-key" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feColorMatrix result="keyed" values="1.13 0 0 0 0
+                               0 1.13 0 0 0
+                               0 0 1.13 0 0
+                               -.8 -2.4 -.8 3.04 0"/>
+        <feGaussianBlur stdDeviation="1.35" result="edge"/>
+        <feComposite in="keyed" in2="edge" operator="in"/>
+      </filter>
+    </defs>
+    <use href="#u3-shot" filter="url(#u3-shade)"/>
+    <g clip-path="url(#u3-body)">
+      <use href="#u3-shot" filter="url(#u3-key)"/>
+      <use href="#u3-shot" clip-path="url(#u3-lights)"/>
+    </g>`;
+  return frame;
+}
 let V;
 let preferPhoto=false;
 function fitPhoto(){
@@ -571,7 +631,7 @@ export function mount(box,{id,type,labels,lang,label}){
   panel.className="u3-render";
   const surface=V.surface=document.createElement("div");
   const image=V.image=new Image();image.alt="";image.draggable=false;
-  surface.append(image);panel.append(surface);
+  panel.append(surface);
   const switcher=document.createElement("div");
   switcher.className="u3-mode";switcher.setAttribute("role","group");
   switcher.setAttribute("aria-label",uk?"Вигляд моделі":"Model view");
@@ -582,7 +642,10 @@ export function mount(box,{id,type,labels,lang,label}){
     switcher.append(btn);return btn;
   });
   image.onload=()=>{
-    if(V.box!==box)return;
+    if(V.box!==box || V.image!==image)return;
+    V.image=studioView(image,id);
+    surface.append(V.image);
+    fitPhoto();
     V.mode[1].disabled=false;
     if(preferPhoto)changeMode(true);
   };

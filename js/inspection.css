@@ -73,19 +73,15 @@ body:has(.u3-dialog[open]){overflow:hidden}
 .u3-mode button:focus-visible{outline:2px solid #ff5159}
 .u3-mode[hidden],.u3-tools button[hidden]{display:none}
 .u3-render {
-  position:absolute;inset:0;z-index:2;background:#efefef;overflow:hidden;
+  position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 52%,#46494c 0%,#292b2d 52%,#171819 92%);overflow:hidden;
   opacity:0;pointer-events:none;transition:opacity .6s cubic-bezier(.4,0,.2,1);
 }
 .u3-render div{position:absolute;inset:0}
-.u3-render img{
-  position:absolute;max-width:none;height:auto;
-  mask-image:linear-gradient(to right,transparent,#000 9%,#000 92%,transparent);
-}
+.u3-render svg{position:absolute;max-width:none;height:auto}
 .schem.is3d .u3-layer{transition:opacity .32s ease}
 .schem.is3d .tag{transition:color .44s ease}
 .schem.is3d.is-photo .u3-layer{opacity:0}
 .schem.is3d.is-photo .u3-render{opacity:1}
-.v4-ov .schem.is-photo .tag{color:#292929}
 .is-photo .u3-tools span{visibility:hidden}
 .is-photo .u3-canvas{cursor:move}
 .is-photo:has(.u3-canvas:focus-visible) .u3-render{outline:2px solid #da1e28;outline-offset:-2px}
