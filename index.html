@@ -832,6 +832,29 @@ button.fbtn{background:transparent}
 .u3-lab{position:absolute;left:0;top:0;font-family:var(--font-mono);font-size:1rem;letter-spacing:.04em;line-height:1.3;color:#fff;background:#da1e28;padding:4px 8px;white-space:nowrap;will-change:transform}
 .v4-ov .schem .tag,.v4-ov .schem .corner,.v4-ov .schem .scale{z-index:3}
 @media (max-width:672px){.u3-lab{font-size:.75rem;padding:2px 6px}}
+
+/* Page grid from Figma: 12 columns, 80 px side margins at 1440, 1280 px content.
+   On wider screens the content stops at 1280 px and stays centred (like tencore.com.ua);
+   backgrounds, videos and the partner marquee still run edge to edge. */
+:root{--gx:max(80px,calc((100% - 1280px) / 2));--gx-wide:max(32px,calc((100% - 1376px) / 2))}
+@media (min-width:1101px){
+ .hdr-in{padding-left:var(--gx)!important;padding-right:var(--gx)!important;max-width:none!important;margin:0!important}
+ .v4-hero-in{padding-left:var(--gx);padding-right:var(--gx)}
+ .v4-manifesto{padding-left:var(--gx);padding-right:var(--gx)}
+ .v4-prod,.v4-ov,.v4-faq{padding-left:var(--gx);padding-right:var(--gx)}
+ .v4-svc{padding-left:var(--gx-wide);padding-right:var(--gx-wide)}
+ .v4-tech{padding-left:var(--gx);padding-right:var(--gx)}
+ .v4-tech-in{width:100%;max-width:1280px}
+ .v4-partners>.v4-h2{padding-left:var(--gx);padding-right:var(--gx)}
+ .v4-shead{margin-left:var(--gx)}
+ .v4-pnote{margin-left:var(--gx);margin-right:var(--gx)}
+ .v4-contact{width:min(1280px,100% - 160px)}
+ .ftr{padding-left:var(--gx);padding-right:var(--gx)}
+ .ftr-in{max-width:1280px;margin-left:auto;margin-right:auto}
+}
+/* the paper "platform" screen is drawn on a 1440 canvas: keep it at 1440, paper continues to the sides */
+@media (min-width:1442px){.v4-plat{max-width:1440px;margin-left:auto;margin-right:auto;border-left:0;border-right:0;box-shadow:0 0 0 100vmax #fff;clip-path:inset(-1px -100vmax)}}
+@media (min-width:900px){.vp-top{left:calc(var(--u)*80);right:calc(var(--u)*80)}.vp-l{left:calc(var(--u)*79)}.vp-r{left:calc(var(--u)*1015)}.vp-word{left:calc(var(--u)*81);width:calc(var(--u)*1278)}}
 </style>
 </head>
 <body>
