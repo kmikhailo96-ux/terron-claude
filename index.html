@@ -856,7 +856,6 @@ button.fbtn{background:transparent}
 @media (min-width:1442px){.v4-plat{max-width:1440px;margin-left:auto;margin-right:auto;border-left:0;border-right:0;box-shadow:0 0 0 100vmax #fff;clip-path:inset(-1px -100vmax)}}
 @media (min-width:900px){.vp-top{left:calc(var(--u)*80);right:calc(var(--u)*80)}.vp-l{left:calc(var(--u)*79)}.vp-r{left:calc(var(--u)*1015)}.vp-word{left:calc(var(--u)*81);width:calc(var(--u)*1278)}}
 </style>
-<link rel="stylesheet" href="./js/inspection.css">
 </head>
 <body>
 <a class="skip" href="#app" id="skip">Перейти до змісту</a>
@@ -1232,31 +1231,19 @@ window.addEventListener("resize",()=>loops.forEach(l=>l.size()));
 
 /* ---------------- Behaviours ---------------- */
 let U3=null;
-let overviewId = "scout";
-function mount3d(id){const box=$("#explorer .schem");if(!box||!window.WebGLRenderingContext)return;const p=P.find(x=>x.id===id),d=L().products[id];
- const go=m=>{if(!box.isConnected)return;m.mount(box,{id:p.id,type:p.type,labels:d.call,lang,reduce:motionPreference.matches,label:(lang==="uk"?"3D-модель ":"3D model of ")+p.name+(lang==="uk"?". Перетягніть або натискайте стрілки, щоб обертати.":". Drag or use arrow keys to rotate.")});};
+/* 3D drawing shape per product, matching its render */
+const SHAPE={scout:"track",atlas:"wheel4",lifeline:"evac",titan:"heavy",phoenix:"rescue"};
+const RENDER={scout:{rect:[90,420,818,849],size:[900,1328],bg:"#f1f1f1"},atlas:{rect:[134,157,761,676],size:[900,1101],bg:"#f4f4f4"},lifeline:{rect:[97,184,807,705],size:[900,1088],bg:"#f1f1f1"},titan:{rect:[101,207,779,713],size:[900,1064],bg:"#ececee"},phoenix:{rect:[110,249,818,751],size:[900,1133],bg:"#f2f2f0"}};
+function mount3d(id){const box=$("#explorer .schem");if(!box||!window.WebGLRenderingContext)return;const p=P.find(x=>x.id===id),uk=lang==="uk",shape=SHAPE[id]||p.type,own=P.find(x=>x.type===shape)||p,d=L().products[own.id],r=RENDER[id];
+ const go=m=>{if(!box.isConnected)return;const ok=m.mount(box,{type:shape,labels:d.call,sides:CALL[shape].map(c=>c[2]),reduce:motionPreference.matches,label:(uk?"3D-модель ":"3D model of ")+p.name+(uk?". Перетягніть або натискайте стрілки, щоб обертати.":". Drag or use arrow keys to rotate."),
+  photo:r&&{src:`media/home/p-${id}.jpg`,alt:p.name,rect:r.rect,size:r.size,bg:r.bg,texts:uk?["Зовнішній вигляд","3D-креслення"]:["Exterior view","3D drawing"]}});
+  const tg=box.querySelector(".tag");if(ok!==false&&tg)tg.textContent=d.tag;};
  (U3||(U3=import("./js/ugv3d.js"))).then(go).catch(()=>{});}
-function bindExplorer(){const ex=$("#explorer");if(!ex)return;const v4=!!ex.dataset.v4;
- const linked=v4&&P.find(p=>location.hash==="#overview-"+p.id);
- if(linked)overviewId=linked.id;
- let cur=v4?overviewId:P[0].id;ex.innerHTML=explorerBody(cur,v4);ex.setAttribute("role","tabpanel");if(v4)mount3d(cur);
- const tabs=$$('[role="tab"]');const sel=b=>{cur=b.dataset.p;
- if(v4){overviewId=cur;if(location.hash.startsWith("#overview-"))history.replaceState(null,"","#overview-"+cur);}
- b.parentNode.scrollLeft=b.offsetLeft-b.parentNode.offsetLeft-(b.parentNode.clientWidth-b.offsetWidth)/2;
- tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;});ex.setAttribute("aria-labelledby",b.id);ex.innerHTML=explorerBody(cur,v4);if(v4)mount3d(cur);bindMotion();};
- tabs.forEach((b,i)=>{b.id="tab-"+b.dataset.p;b.setAttribute("aria-controls","explorer");b.tabIndex=b.dataset.p===cur?0:-1;b.setAttribute("aria-selected",String(b.dataset.p===cur));b.addEventListener("click",()=>sel(b));
+function bindExplorer(){const ex=$("#explorer");if(!ex)return;let cur=P[0].id;const v4=!!ex.dataset.v4;ex.innerHTML=explorerBody(cur,v4);ex.setAttribute("role","tabpanel");if(v4)mount3d(cur);
+ const tabs=$$('[role="tab"]');const sel=b=>{cur=b.dataset.p;tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;});ex.setAttribute("aria-labelledby",b.id);ex.innerHTML=explorerBody(cur,v4);if(v4)mount3d(cur);bindMotion();};
+ tabs.forEach((b,i)=>{b.id="tab-"+b.dataset.p;b.setAttribute("aria-controls","explorer");b.tabIndex=i===0?0:-1;b.addEventListener("click",()=>sel(b));
   b.addEventListener("keydown",e=>{const k=e.key;let j=-1;if(k==="ArrowRight")j=(i+1)%tabs.length;else if(k==="ArrowLeft")j=(i-1+tabs.length)%tabs.length;else if(k==="Home")j=0;else if(k==="End")j=tabs.length-1;if(j<0)return;e.preventDefault();tabs[j].focus();sel(tabs[j]);});});
- ex.setAttribute("aria-labelledby","tab-"+cur);
- if(linked){
-   const tab=document.getElementById("tab-"+cur);
-   const jump=()=>{ if (!ex.isConnected) return;
-     tab.parentNode.scrollLeft=tab.offsetLeft-tab.parentNode.offsetLeft-(tab.parentNode.clientWidth-tab.offsetWidth)/2;
-     tab.parentNode.scrollIntoView({block:"start",behavior:"instant"});
-   };
-   requestAnimationFrame(jump);
-   document.fonts.ready.then(jump);
- }
-}
+ ex.setAttribute("aria-labelledby",tabs[0].id);}
 function bindForm(){const f=$("#cform");if(!f)return;f.addEventListener("submit",e=>{e.preventDefault();let ok=true;
  [["f-name",v=>v.trim().length>1],["f-email",v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)]].forEach(([id,fn])=>{const el=$("#"+id),wrap=el.closest(".field");const good=fn(el.value);wrap.classList.toggle("invalid",!good);el.setAttribute("aria-invalid",String(!good));if(!good&&ok){el.focus();ok=false;}});
  if(ok){$("#f-ok").hidden=false;$("#f-ok").scrollIntoView({block:"nearest",behavior:"smooth"});}});}
@@ -1414,7 +1401,7 @@ function render(scroll){const r=current();const app=$("#app");
  bindExplorer();bindForm();bindExpand();bindCounters();bindMotion();bindScrub();
  const t={home:"Terron Robotics",products:L().nav.products,technology:L().nav.technology,about:L().nav.about,news:L().nav.news,careers:L().nav.careers,contact:L().nav.contact};
  document.title=(r.startsWith("product-")?r.slice(8).toUpperCase():t[r])+(r==="home"?"":" · Terron Robotics");
- if(scroll&&!location.hash.startsWith("#overview-"))window.scrollTo(0,0);closeMenu();}
+ if(scroll)window.scrollTo(0,0);closeMenu();}
 window.addEventListener("hashchange",()=>render(true));
 /* header: transparent over the hero, solid band after it, hides while scrolling down and returns on scroll up */
 /* header: expanded by default and on scroll up; collapses on scroll down (logo glides to centre, nav hides, no band, 80% opacity) */
