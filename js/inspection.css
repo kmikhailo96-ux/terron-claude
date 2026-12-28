@@ -1,0 +1,58 @@
+/* Product inspection panel */
+.v4-ov .tabs {position:relative;scroll-margin-top:8px}
+.v4-ov .schem.is3d {
+  background:radial-gradient(ellipse at 50% 42%,#232527 0%,#191a1b 59%,#151617 100%);
+  isolation:isolate;min-height:360px;user-select:none;-webkit-user-select:none;
+}
+.schem.is3d::before {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);
+  background-size:42px 42px;mask-image:linear-gradient(#0006,black 50%,#0006);
+}
+.schem.is3d .corner,.schem.is3d .scale {display:none}
+.v4-ov .schem.is3d .tag {
+  left:18px;top:17px;background:transparent;color:#d6d7d8;
+  padding:0;font:500 13px/1.5 var(--font-mono);letter-spacing:.065em;text-transform:uppercase;pointer-events:none;
+}
+.schem.is3d .tag::before {content:"";display:inline-block;width:7px;height:7px;background:#ff5058;margin:0 10px 2px 0}
+.schem.is3d .u3-canvas {touch-action:none;-webkit-tap-highlight-color:transparent}
+.schem.is3d .u3-lab {
+  font:500 clamp(12px,1vw,16px)/1.4 var(--font-mono);letter-spacing:.01em;
+  color:white;background:#cf202a;padding:4px 8px;
+}
+.schem.is3d .u3-lines circle {fill:#ff5159;stroke:#241314;stroke-width:1}
+.schem.is3d .u3-lines polyline {stroke:#ff5159;stroke-width:1.25}
+.u3-tools {
+  position:absolute;bottom:10px;left:16px;right:12px;display:flex;align-items:center;
+  gap:3px;z-index:4;pointer-events:none;
+}
+.u3-tools span {display:flex;align-items:center;color:#dfdfe0;font:14px var(--font-mono);gap:6px;margin-right:auto}
+.u3-tools span svg {width:26px;height:26px}
+.u3-tools button {
+  pointer-events:auto;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;
+  background:#262729;color:#ececed;border:1px solid #414244;padding:0;touch-action:manipulation;
+}
+.u3-tools button[aria-pressed=false]{color:#909194}
+.u3-tools button[aria-pressed=false] svg {background:linear-gradient(45deg,transparent 46%,currentColor 47% 53%,transparent 54%)}
+.u3-tools button:disabled {color:#797a7d;cursor:default}
+.u3-tools button:focus-visible {outline:2px solid #ff5a62;outline-offset:-2px}
+@media(hover:hover){.u3-tools button:enabled:hover{background:#49494b}}
+.u3-tools button:active:enabled {background:#ba1b25}
+.u3-dialog {margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;border:0;background:#151617}
+.v4-ov .u3-dialog .schem.is3d {width:100%;height:100%;min-height:0;aspect-ratio:auto}
+body:has(.u3-dialog[open]){overflow:hidden}
+@media(max-width:672px){
+  .v4-ov .tabs{scroll-margin-top:-12px;margin-bottom:12px;gap:4px}
+  .v4-ov .tabs button{height:48px;min-width:0;flex:1 1 auto;padding:0 4px;font-size:clamp(12px,3.4vw,16px);letter-spacing:.02em}
+  .v4-ov .schem.is3d{aspect-ratio:1/1;min-height:330px}
+  .v4-ov .schem.is3d .tag{left:12px;top:12px;font-size:11px}
+  .schem.is3d .u3-lab{font-size:clamp(10px,2.9vw,13px);padding:4px 6px}
+  .u3-tools{left:10px;right:10px;bottom:10px;gap:2px}
+  .u3-tools button{width:clamp(36px,10.5vw,44px);height:44px}
+  .u3-tools span{gap:3px;font-size:12px}
+  .u3-tools span svg{width:21px}
+}
+@media(max-width:365px){.u3-tools span svg{display:none}}
+
+.v4-ov-head {margin-bottom:112px}
+@media(max-width:672px){.v4-ov-head{margin-bottom:88px}}

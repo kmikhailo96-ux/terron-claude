@@ -801,6 +801,7 @@ button.fbtn{background:transparent}
 .v4-ov .schem .tag,.v4-ov .schem .corner,.v4-ov .schem .scale{z-index:3}
 @media (max-width:672px){.u3-lab{font-size:.75rem;padding:2px 6px}}
 </style>
+<link rel="stylesheet" href="./js/inspection.css">
 </head>
 <body>
 <a class="skip" href="#app" id="skip">Перейти до змісту</a>
@@ -853,7 +854,7 @@ uk:{
   specKeys:{payload:"Вантажопідйомність",range:"Запас ходу",speed:"Макс. швидкість",drive:"Тип шасі",mass:"Власна маса",endurance:"Автономність",control:"Дальність керування"},
   products:{
     scout:{tag:"Колісна",short:"Компактна платформа для невеликих вантажів і обладнання",long:"Компактна колісна платформа для швидкого транспортування невеликих вантажів, боєкомплекту, води та обладнання. Перевозиться в багажнику пікапа, розгортається однією людиною за кілька хвилин.",apps:["Логістика останньої милі","Доставка обладнання","Розвідка маршруту"],call:["Колісна база 4×4","Вантажна рама","Модуль зв’язку"]},
-    atlas:{tag:"Гусенична",short:"Універсальна гусенична платформа для логістики",long:"Універсальна гусенична платформа для логістичних задач на пересіченій місцевості, у бруді та снігу. Модульна вантажна площадка приймає контейнери, лебідку або спеціальне обладнання.",apps:["Логістика","Підвезення вантажів","Буксирування"],call:["Модульна площадка","Гусеничний рушій","Блок керування"]},
+    atlas:{tag:"Гусенична",short:"Універсальна гусенична платформа для логістики",long:"Універсальна гусенична платформа для логістичних задач на пересіченій місцевості, у бруді та снігу. Модульна вантажна платформа приймає контейнери, лебідку або спеціальне обладнання.",apps:["Логістика","Підвезення вантажів","Буксирування"],call:["Вантажна платформа","Гусеничний рушій","Блок керування"]},
     lifeline:{tag:"Евакуація",short:"Спеціалізований комплекс для евакуації постраждалих",long:"Спеціалізований комплекс для евакуації постраждалих. Амортизований модуль на дві ноші, низький центр ваги та плавний хід зменшують навантаження на пораненого під час транспортування.",apps:["Евакуація постраждалих","Медичні служби","Аварійно-рятувальні роботи"],call:["Модуль для 2 нош","Амортизація","Захисна рама"]},
     titan:{tag:"Важка",short:"Важка платформа для великогабаритних вантажів та інженерних робіт",long:"Важка роботизована платформа для великогабаритних вантажів та інженерних робіт. Посилене шасі, кран-маніпулятор і точки кріплення навісного обладнання.",apps:["Великогабаритні вантажі","Інженерні роботи","Розчищення"],call:["Кран-маніпулятор","Посилене шасі","Гусениця 600 мм"]},
     phoenix:{tag:"Рятувальна",short:"Комплекс для аварійно-рятувальних робіт",long:"Роботизований комплекс для аварійно-рятувальних робіт у зонах руйнувань, задимлення та хімічної небезпеки. Маніпулятор, щогла з камерами та прожекторами, колісна база 6×6.",apps:["Аварійно-рятувальні роботи","Розбір завалів","Розвідка небезпечних зон"],call:["Маніпулятор","Оптична щогла","Колісна база 6×6"]}
@@ -1176,14 +1177,31 @@ window.addEventListener("resize",()=>loops.forEach(l=>l.size()));
 
 /* ---------------- Behaviours ---------------- */
 let U3=null;
+let overviewId = "scout";
 function mount3d(id){const box=$("#explorer .schem");if(!box||!window.WebGLRenderingContext)return;const p=P.find(x=>x.id===id),d=L().products[id];
- const go=m=>{if(!box.isConnected)return;m.mount(box,{type:p.type,labels:d.call,sides:CALL[p.type].map(c=>c[2]),reduce:motionPreference.matches,label:(lang==="uk"?"3D-модель ":"3D model of ")+p.name+(lang==="uk"?". Перетягніть або натискайте стрілки, щоб обертати.":". Drag or use arrow keys to rotate.")});};
+ const go=m=>{if(!box.isConnected)return;m.mount(box,{type:p.type,labels:d.call,lang,reduce:motionPreference.matches,label:(lang==="uk"?"3D-модель ":"3D model of ")+p.name+(lang==="uk"?". Перетягніть або натискайте стрілки, щоб обертати.":". Drag or use arrow keys to rotate.")});};
  (U3||(U3=import("./js/ugv3d.js"))).then(go).catch(()=>{});}
-function bindExplorer(){const ex=$("#explorer");if(!ex)return;let cur=P[0].id;const v4=!!ex.dataset.v4;ex.innerHTML=explorerBody(cur,v4);ex.setAttribute("role","tabpanel");if(v4)mount3d(cur);
- const tabs=$$('[role="tab"]');const sel=b=>{cur=b.dataset.p;tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;});ex.setAttribute("aria-labelledby",b.id);ex.innerHTML=explorerBody(cur,v4);if(v4)mount3d(cur);bindMotion();};
- tabs.forEach((b,i)=>{b.id="tab-"+b.dataset.p;b.setAttribute("aria-controls","explorer");b.tabIndex=i===0?0:-1;b.addEventListener("click",()=>sel(b));
+function bindExplorer(){const ex=$("#explorer");if(!ex)return;const v4=!!ex.dataset.v4;
+ const linked=v4&&P.find(p=>location.hash==="#overview-"+p.id);
+ if(linked)overviewId=linked.id;
+ let cur=v4?overviewId:P[0].id;ex.innerHTML=explorerBody(cur,v4);ex.setAttribute("role","tabpanel");if(v4)mount3d(cur);
+ const tabs=$$('[role="tab"]');const sel=b=>{cur=b.dataset.p;
+ if(v4){overviewId=cur;if(location.hash.startsWith("#overview-"))history.replaceState(null,"","#overview-"+cur);}
+ b.parentNode.scrollLeft=b.offsetLeft-b.parentNode.offsetLeft-(b.parentNode.clientWidth-b.offsetWidth)/2;
+ tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;});ex.setAttribute("aria-labelledby",b.id);ex.innerHTML=explorerBody(cur,v4);if(v4)mount3d(cur);bindMotion();};
+ tabs.forEach((b,i)=>{b.id="tab-"+b.dataset.p;b.setAttribute("aria-controls","explorer");b.tabIndex=b.dataset.p===cur?0:-1;b.setAttribute("aria-selected",String(b.dataset.p===cur));b.addEventListener("click",()=>sel(b));
   b.addEventListener("keydown",e=>{const k=e.key;let j=-1;if(k==="ArrowRight")j=(i+1)%tabs.length;else if(k==="ArrowLeft")j=(i-1+tabs.length)%tabs.length;else if(k==="Home")j=0;else if(k==="End")j=tabs.length-1;if(j<0)return;e.preventDefault();tabs[j].focus();sel(tabs[j]);});});
- ex.setAttribute("aria-labelledby",tabs[0].id);}
+ ex.setAttribute("aria-labelledby","tab-"+cur);
+ if(linked){
+   const tab=document.getElementById("tab-"+cur);
+   const jump=()=>{ if (!ex.isConnected) return;
+     tab.parentNode.scrollLeft=tab.offsetLeft-tab.parentNode.offsetLeft-(tab.parentNode.clientWidth-tab.offsetWidth)/2;
+     tab.parentNode.scrollIntoView({block:"start",behavior:"instant"});
+   };
+   requestAnimationFrame(jump);
+   document.fonts.ready.then(jump);
+ }
+}
 function bindForm(){const f=$("#cform");if(!f)return;f.addEventListener("submit",e=>{e.preventDefault();let ok=true;
  [["f-name",v=>v.trim().length>1],["f-email",v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)]].forEach(([id,fn])=>{const el=$("#"+id),wrap=el.closest(".field");const good=fn(el.value);wrap.classList.toggle("invalid",!good);el.setAttribute("aria-invalid",String(!good));if(!good&&ok){el.focus();ok=false;}});
  if(ok){$("#f-ok").hidden=false;$("#f-ok").scrollIntoView({block:"nearest",behavior:"smooth"});}});}
@@ -1341,7 +1359,7 @@ function render(scroll){const r=current();const app=$("#app");
  bindExplorer();bindForm();bindExpand();bindCounters();bindMotion();bindScrub();
  const t={home:"Terron Robotics",products:L().nav.products,technology:L().nav.technology,about:L().nav.about,news:L().nav.news,careers:L().nav.careers,contact:L().nav.contact};
  document.title=(r.startsWith("product-")?r.slice(8).toUpperCase():t[r])+(r==="home"?"":" · Terron Robotics");
- if(scroll)window.scrollTo(0,0);closeMenu();}
+ if(scroll&&!location.hash.startsWith("#overview-"))window.scrollTo(0,0);closeMenu();}
 window.addEventListener("hashchange",()=>render(true));
 /* header: transparent over the hero, solid band after it, hides while scrolling down and returns on scroll up */
 /* header: expanded by default and on scroll up; collapses on scroll down (logo glides to centre, nav hides, no band, 80% opacity) */
