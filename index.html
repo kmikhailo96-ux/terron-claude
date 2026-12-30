@@ -631,18 +631,23 @@ p{text-wrap:pretty}
 .v4-certs{width:min(378px,30vw);height:auto;flex:none;filter:invert(1)}
 .v4-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
 .v4-pcard{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:clamp(380px,34.5vw,497px);padding:16px;background:#efefee;overflow:hidden;text-decoration:none;color:#2b2824;transition:transform .5s var(--ease-exp),box-shadow .5s var(--ease-exp)}
-.v4-pcard img{position:absolute;max-width:none;object-fit:cover;transition:transform .8s var(--ease-exp)}
+/* one hover motion for every card: the vehicle sits at the same point and size, and only zooms out by the same amount (2026-12-29) */
+.v4-pcard img{position:absolute;left:50%;width:auto;max-width:none;height:calc(var(--k)*100%);top:calc((.42 - var(--cy)*var(--k))*100%);transform-origin:calc(var(--cx)*100%) calc(var(--cy)*100%);transform:translateX(calc(var(--cx)*-100%)) scale(1.1)}
 .v4-tag{position:relative;align-self:flex-start;background:#2b2824;color:#fff;font-size:1rem;font-weight:500;line-height:1.5;padding:4px 8px}
 .v4-pmeta{position:relative;display:flex;flex-direction:column;gap:8px}
 .v4-pname{font-family:var(--font-display);font-weight:700;font-size:clamp(1.75rem,2.64vw,2.375rem);line-height:1.1;letter-spacing:.02em}
 .v4-pds{font-size:1.0625rem;line-height:25px;color:#4a4948}
 /* product card: Default -> Hover (Figma smart animate, 240 ms ease-in-out) */
 .v4-pcard{--pc-t:.24s cubic-bezier(.42,0,.58,1)}
-@media (min-width:1101px){.v4-pcard img{transition:left var(--pc-t),top var(--pc-t),width var(--pc-t),height var(--pc-t)}}
+.v4-pcard img{transition:transform var(--pc-t)}
 .v4-prow{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .v4-pds{flex:0 1 202px;min-width:0}
 .v4-pbtn{position:absolute;right:0;bottom:0;width:auto!important;min-height:44px;opacity:0;visibility:hidden;transform:translateX(12px);pointer-events:none;transition:opacity var(--pc-t),transform var(--pc-t),visibility 0s linear .24s}
-.v4-pbtn::after{background:#da1e28;opacity:.3}
+/* primary button on a light background = dark red .fbtn-d, as on the platform screen (2026-12-29) */
+.v4-pbtn.fbtn{gap:var(--sp-05)}
+/* narrower screens: the button opens under the description so it never covers the text */
+@media (max-width:1599px){.v4-pbtn.fbtn{right:auto;left:0}.v4-prow{transition:padding-bottom var(--pc-t)}.v4-pcard:focus-visible .v4-prow{padding-bottom:56px}}
+@media (hover:hover) and (max-width:1599px){.v4-pcard:hover .v4-prow{padding-bottom:56px}}
 @media (min-width:1101px){
  .v4-cards{display:flex;gap:24px}
  .v4-pcard{flex:1 1 0;min-width:0;transition:flex-grow var(--pc-t),padding var(--pc-t)}
@@ -651,8 +656,8 @@ p{text-wrap:pretty}
 @media (min-width:1101px){.v4-pcard:focus-visible{flex-grow:1.75}}
 @media (hover:hover) and (max-width:1100px){.v4-pcard{transition:flex-basis var(--pc-t)}.v4-pcard:hover{flex-basis:389px}}
 @media (max-width:1100px){.v4-pcard:focus-visible{flex-basis:389px}}
-@media (hover:hover) and (min-width:1101px){.v4-pcard:hover img{left:0!important;top:0!important;width:100%!important;height:100%!important}}@media (hover:hover){.v4-pcard:hover{padding-bottom:24px}.v4-pcard:hover .v4-pbtn{opacity:1;visibility:visible;transform:none;transition:opacity var(--pc-t),transform var(--pc-t),visibility 0s}}
-.v4-pcard:focus-visible{padding-bottom:24px}@media (min-width:1101px){.v4-pcard:focus-visible img{left:0!important;top:0!important;width:100%!important;height:100%!important}}.v4-pcard:focus-visible .v4-pbtn{opacity:1;visibility:visible;transform:none;transition:opacity var(--pc-t),transform var(--pc-t),visibility 0s}
+@media (hover:hover){.v4-pcard:hover img{transform:translateX(calc(var(--cx)*-100%)) scale(1)}}@media (hover:hover){.v4-pcard:hover{padding-bottom:24px}.v4-pcard:hover .v4-pbtn{opacity:1;visibility:visible;transform:none;transition:opacity var(--pc-t),transform var(--pc-t),visibility 0s}}
+.v4-pcard:focus-visible{padding-bottom:24px}.v4-pcard:focus-visible img{transform:translateX(calc(var(--cx)*-100%)) scale(1)}.v4-pcard:focus-visible .v4-pbtn{opacity:1;visibility:visible;transform:none;transition:opacity var(--pc-t),transform var(--pc-t),visibility 0s}
 @media (prefers-reduced-motion:reduce){.v4-pcard,.v4-pcard img,.v4-pbtn{transition-duration:.01s!important}}
 .v4-pcard:active{transform:scale(.99)}
 .v4-pcard:focus-visible{outline:2px solid var(--brand-red-text);outline-offset:4px}
@@ -836,10 +841,11 @@ button.fbtn{background:transparent}
 /* Page grid from Figma: 12 columns, 80 px side margins at 1440, 1280 px content.
    On wider screens the content stops at 1280 px and stays centred (like tencore.com.ua);
    backgrounds, videos and the partner marquee still run edge to edge. */
-:root{--gx:max(80px,calc((100% - 1280px) / 2));--gx-wide:max(32px,calc((100% - 1376px) / 2))}
+:root{--gfull:max(64px,calc((100% - 1920px) / 2));--gx:max(80px,calc((100% - 1280px) / 2));--gx-wide:max(32px,calc((100% - 1376px) / 2))}
 @media (min-width:1101px){
- .hdr-in{padding-left:var(--gx)!important;padding-right:var(--gx)!important;max-width:none!important;margin:0!important}
- .v4-hero-in{padding-left:var(--gx);padding-right:var(--gx)}
+ /* header and hero run full width (no 1280 px limit), 64 px from the screen edges (Dasha, 2026-12-28) */
+ .hdr-in{padding-left:var(--gfull)!important;padding-right:var(--gfull)!important;max-width:none!important;margin:0!important}
+ .v4-hero-in{padding-left:var(--gfull);padding-right:var(--gfull)}
  .v4-manifesto{padding-left:var(--gx);padding-right:var(--gx)}
  .v4-prod,.v4-ov,.v4-faq{padding-left:var(--gx);padding-right:var(--gx)}
  .v4-svc{padding-left:var(--gx-wide);padding-right:var(--gx-wide)}
@@ -853,8 +859,31 @@ button.fbtn{background:transparent}
  .ftr-in{max-width:1280px;margin-left:auto;margin-right:auto}
 }
 /* the paper "platform" screen is drawn on a 1440 canvas: keep it at 1440, paper continues to the sides */
-@media (min-width:1442px){.v4-plat{max-width:1440px;margin-left:auto;margin-right:auto;border-left:0;border-right:0;box-shadow:0 0 0 100vmax #fff;clip-path:inset(-1px -100vmax)}}
-@media (min-width:900px){.vp-top{left:calc(var(--u)*80);right:calc(var(--u)*80)}.vp-l{left:calc(var(--u)*79)}.vp-r{left:calc(var(--u)*1015)}.vp-word{left:calc(var(--u)*81);width:calc(var(--u)*1278)}}
+/* robotic platforms: full width, 64 px from the edges; cards keep the 1280 px design ratio (237 x 497) as they widen (Dasha, 2026-12-28) */
+@media (min-width:1101px){.v4-prod{padding-left:var(--gfull);padding-right:var(--gfull)}.v4-cards{container-type:inline-size}.v4-pcard{height:calc((100cqw - 96px) / 5 * 2.0988)}}
+/* product cards: dimmed by default with light text; hover/focus removes the dim and restores dark text (Dasha, 2026-12-28) */
+.v4-pcard::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(11,11,12,.42) 0%,rgba(11,11,12,.5) 55%,rgba(11,11,12,.84) 100%);transition:opacity var(--pc-t)}
+.v4-pcard .v4-tag,.v4-pcard .v4-pmeta{z-index:2}
+.v4-pcard{color:#f6f6f4}.v4-pcard .v4-pds{color:#d6d6d4;transition:color var(--pc-t)}.v4-pcard .v4-pname{transition:color var(--pc-t)}
+.v4-pcard:focus-visible::before{opacity:0}.v4-pcard:focus-visible{color:#2b2824}.v4-pcard:focus-visible .v4-pds{color:#4a4948}
+@media (hover:hover){.v4-pcard:hover::before{opacity:0}.v4-pcard:hover{color:#2b2824}.v4-pcard:hover .v4-pds{color:#4a4948}}
+/* manifesto as in Figma 332:19902: 772 px tall at 1440 (200 top, 300 bottom); red glow sits behind the text block, not at the screen edge (Dasha, 2026-12-28) */
+/* 2026-12-29: manifesto fills the whole browser window height, full-width rule (64 px / max 1920), text block vertically centred, glow behind it */
+@media (min-width:1101px){.v4-manifesto{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:320px var(--gfull)}.v4-glow{left:calc(var(--gfull) - 199px);top:calc(50% - 184px)}}
+/* 2026-12-29: manifesto block scales with the screen like the 1440 Figma frame (777 px box, 48 px text at 1440), capped with the 1920 px content width */
+@media (min-width:1101px){.v4-manifesto{--mu:calc(min(100vw,2048px) / 1440)}.v4-mbox{max-width:none;width:calc(var(--mu)*777);padding:calc(var(--mu)*24)}.v4-mtext{max-width:none;font-size:calc(var(--mu)*48)}.v4-glow{width:calc(var(--mu)*699);height:calc(var(--mu)*338);left:calc(var(--gfull) - var(--mu)*199);top:calc(50% - var(--mu)*184 - 100px);opacity:.25}.v4-mbox{top:-100px}}
+/* full-width slides: content max 1920 px, centred (Dasha, 2026-12-28); the paper continues to the sides */
+@media (min-width:2049px){.v4-plat{max-width:2048px;margin-left:auto;margin-right:auto;box-shadow:0 0 0 100vmax #fff;clip-path:inset(-1px -100vmax)}}
+/* 2026-12-29: pinned assembly. The platform screen sticks while the robot assembles over 150vh of scroll, then the page moves on */
+@media (min-width:900px) and (prefers-reduced-motion:no-preference){.vp-pin{height:calc(min(100vw,2048px) * 728 / 1440 + 250vh);background:#fff}.vp-pin>.v4-plat{position:sticky;top:max(0px,calc((100vh - min(100vw,2048px) * 728 / 1440) / 2))}}
+/* 2026-12-29: «Детальніше» on the platform screen is 8 px taller and 16 px wider (Dasha) */
+.fbtn.vp-btn{min-height:56px;padding-left:calc(var(--sp-05) + 8px);padding-right:calc(var(--sp-05) + 8px)}
+/* platform screen stretches with the window (no 1440 px cap) and follows Figma node 432:9867 (Dasha, 2026-12-28) */
+@media (min-width:900px){.v4-plat{aspect-ratio:1440/728;border-left:0;border-right:0}.vp-top{display:none}.vp-grid{top:calc(var(--u)*-37)}.vp-word{left:calc(var(--u)*81);top:calc(var(--u)*446);width:calc(var(--u)*1278)}.vp-media{left:calc(var(--u)*373);top:calc(var(--u)*94);width:calc(var(--u)*693)}.vp-l{left:64px;top:calc(var(--u)*48)}.vp-r{left:auto;right:64px;top:calc(var(--u)*48)}.vp-btn{bottom:calc(var(--u)*43)}}
+/* 2026-12-29: assembly footage is centred (robot sat 8 px left in the source), uncropped 16:9, smaller, with a soft white fade on all sides.
+   The fade is wide while parts fly (JS sets --fx/--ft/--fb) and narrows as the robot is assembled so the finished machine stays solid */
+.vp-media canvas,.vp-media img{--fx:15%;--ft:12%;--fb:8%;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.08) calc(var(--fx)*.3),rgba(0,0,0,.35) calc(var(--fx)*.55),rgba(0,0,0,.75) calc(var(--fx)*.8),#000 var(--fx),#000 calc(100% - var(--fx)),rgba(0,0,0,.75) calc(100% - var(--fx)*.8),rgba(0,0,0,.35) calc(100% - var(--fx)*.55),rgba(0,0,0,.08) calc(100% - var(--fx)*.3),transparent 100%),linear-gradient(180deg,transparent 0,rgba(0,0,0,.08) calc(var(--ft)*.3),rgba(0,0,0,.35) calc(var(--ft)*.55),rgba(0,0,0,.75) calc(var(--ft)*.8),#000 var(--ft),#000 calc(100% - var(--fb)),rgba(0,0,0,.75) calc(100% - var(--fb)*.8),rgba(0,0,0,.35) calc(100% - var(--fb)*.55),rgba(0,0,0,.08) calc(100% - var(--fb)*.3),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.08) calc(var(--fx)*.3),rgba(0,0,0,.35) calc(var(--fx)*.55),rgba(0,0,0,.75) calc(var(--fx)*.8),#000 var(--fx),#000 calc(100% - var(--fx)),rgba(0,0,0,.75) calc(100% - var(--fx)*.8),rgba(0,0,0,.35) calc(100% - var(--fx)*.55),rgba(0,0,0,.08) calc(100% - var(--fx)*.3),transparent 100%),linear-gradient(180deg,transparent 0,rgba(0,0,0,.08) calc(var(--ft)*.3),rgba(0,0,0,.35) calc(var(--ft)*.55),rgba(0,0,0,.75) calc(var(--ft)*.8),#000 var(--ft),#000 calc(100% - var(--fb)),rgba(0,0,0,.75) calc(100% - var(--fb)*.8),rgba(0,0,0,.35) calc(100% - var(--fb)*.55),rgba(0,0,0,.08) calc(100% - var(--fb)*.3),transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
+@media (min-width:900px){.v4-plat .vp-media{left:calc(var(--u)*420);width:calc(var(--u)*600);top:calc(var(--u)*95);aspect-ratio:16/9}}
 </style>
 </head>
 <body>
@@ -1110,16 +1139,29 @@ function homeCopy(){return HOME_COPY[lang];}
 
 function homeManifesto(){const l=L();return `<section class="v4-manifesto" aria-label="${lang==="uk"?"Місія":"Mission"}"><div class="v4-glow" aria-hidden="true"></div><div class="v4-mbox corners"><p class="v4-mtext scrub">${l.manifesto.replace(/<[^>]+>/g,"")}</p></div></section>`;}
 function homePlatform(){const u=lang==="uk";const t=u?{lab:"Платформа",l1:"Одне",l2:"шасі",r1:"Різні",r2:"задачі",body:"Логістика, евакуація, інженерні роботи: усе на одній базі. Модуль можна змінити за кілька годин, а запчастини однакові для всієї лінійки.",k1:"Заміна модуля",v1:"до 2 год",k2:"Спільних вузлів",v2:"80%",more:"Детальніше"}:{lab:"Platform",l1:"One",l2:"chassis",r1:"Many",r2:"tasks",body:"Logistics, evacuation, engineering work: all on one base. A module can be swapped in a few hours, and spare parts are the same across the whole line.",k1:"Module swap",v1:"up to 2 h",k2:"Shared parts",v2:"80%",more:"Learn more"};
- return `<section class="v4-plat" aria-label="${t.lab}"><img class="vp-grid" src="media/home/mission-grid.svg" alt="" aria-hidden="true"><img class="vp-word" src="media/home/mission-terron.svg" alt="" aria-hidden="true">
+ return `<div class="vp-pin"><section class="v4-plat" aria-label="${t.lab}"><img class="vp-grid" src="media/home/mission-grid.svg" alt="" aria-hidden="true"><img class="vp-word" src="media/home/mission-terron.svg" alt="" aria-hidden="true">
  <div class="vp-media" id="platMedia" aria-hidden="true"></div>
  <div class="vp-top"><span class="vp-brand"><span class="vp-plus">+</span>TERRON ROBOTICS</span><span class="vp-lab">${t.lab}</span><span class="vp-est">Est. 2022<i></i></span></div>
  <div class="vp-l"><span class="vp-mk tl" aria-hidden="true"></span><h2 class="vp-h">${t.l1}<br>${t.l2}</h2><div class="vp-frame corners"><p>${t.body}</p></div></div>
  <div class="vp-r"><span class="vp-mk tr" aria-hidden="true"></span><p class="vp-h" aria-hidden="true">${t.r1}<br>${t.r2}</p><dl class="vp-frame corners"><div><dt>${t.k1}</dt><dd>${t.v1}</dd></div><div><dt>${t.k2}</dt><dd>${t.v2}</dd></div></dl></div>
- <a class="fbtn fbtn-d corners vp-btn" href="#about">${t.more} ${FARROW}</a></section>`;}
+ <a class="fbtn fbtn-d corners vp-btn" href="#about">${t.more} ${FARROW}</a></section></div>`;}
 function platVideo(){const box=$("#platMedia");if(!box)return;box.replaceChildren();
  if(motionPreference.matches){const im=new Image();im.src="media/home/chassis-end.jpg";im.alt="";box.appendChild(im);return;}
- const v=document.createElement("video");Object.assign(v,{src:"media/home/chassis.mp4",poster:"media/home/chassis-start.jpg",muted:true,loop:true,playsInline:true,preload:"auto"});v.setAttribute("muted","");v.setAttribute("playsinline","");box.appendChild(v);
- new IntersectionObserver(es=>{if(es[0].isIntersecting){v.play().catch(()=>{});}else v.pause();},{threshold:.25}).observe(box);}
+ /* 2026-12-29: scroll-driven assembly. Desktop: the screen pins; first the parts fade in, then the chassis assembles (120 frames = first 5 s of chassis.mp4 at 24 fps).
+    The shown frame eases toward the scroll target, so fast scrolling still looks smooth. Scrolling up reverses it. */
+ const N=120,FADE=.18,frames=[],cv=document.createElement("canvas");cv.width=960;cv.height=540;cv.style.cssText="display:block;width:100%;height:100%;object-fit:cover;opacity:0";box.appendChild(cv);
+ const ctx=cv.getContext("2d");let shown=-1,cur=0,target=0,raf=0,seen=false;
+ const sec=box.closest(".v4-plat"),pin=box.closest(".vp-pin");
+ const prog=()=>{const vh=innerHeight;if(pin&&getComputedStyle(sec).position==="sticky"){const r=pin.getBoundingClientRect(),h=sec.offsetHeight,t=parseFloat(getComputedStyle(sec).top)||0,len=r.height-h;if(r.top>t){const st=vh-h/2;return FADE*Math.min(1,Math.max(0,(st-r.top)/Math.max(1,st-t)));}return FADE+(1-FADE)*(len>0?Math.min(1,(t-r.top)/len):1);}const r=sec.getBoundingClientRect();return Math.min(1,Math.max(0,(.9-r.top/vh)/.7));};
+ const paint=k=>{while(k>0&&!(frames[k].complete&&frames[k].naturalWidth))k--;const im=frames[k];if(!im.complete||!im.naturalWidth||k===shown)return;ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(im,8,0,cv.width,cv.height);shown=k;};
+ const tick=()=>{raf=0;cur+=(target-cur)*.14;if(Math.abs(target-cur)<.002)cur=target;
+  cv.style.opacity=Math.min(1,cur/FADE).toFixed(3);
+  {const asm=Math.max(0,(cur-FADE)/(1-FADE)),k=Math.min(1,Math.max(0,(asm-.4)/.45));cv.style.setProperty("--fx",(30-15*k).toFixed(1)+"%");cv.style.setProperty("--ft",(30-18*k).toFixed(1)+"%");cv.style.setProperty("--fb",(16-8*k).toFixed(1)+"%");}
+  paint(Math.round(Math.max(0,(cur-FADE)/(1-FADE))*(N-1)));
+  if(cur!==target)raf=requestAnimationFrame(tick);};
+ const upd=()=>{if(!box.isConnected){if(seen){removeEventListener("scroll",upd);removeEventListener("resize",upd);}return;}seen=true;target=prog();if(!raf)raf=requestAnimationFrame(tick);};
+ for(let n=0;n<N;n++){const im=new Image();im.decoding="async";im.onload=()=>{shown=-1;upd();};im.src=`media/home/chassis-seq2/f${String(n+1).padStart(3,"0")}.jpg`;frames.push(im);}
+ addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);upd();requestAnimationFrame(upd);}
 function homeHero(){const c=homeCopy();return `<section class="hero v4-hero"><canvas id="terrain" aria-hidden="true"></canvas><div class="hero-video" id="heroVideo" aria-hidden="true"></div><div class="v4-scrim" aria-hidden="true"></div>
   <div class="v4-hero-in"><h1 class="v4-display">${c.headline}</h1><div class="v4-hero-foot"><p class="v4-hero-lead">${c.heroLead}</p><a class="fbtn fbtn-p corners" href="#contact">${c.heroCTA} ${FARROW}</a></div></div></section>`;}
 function homeAbout(){const c=homeCopy();return `<section class="sec home-about" id="home-about"><div class="wrap">${secHead(c.aboutLabel,c.aboutTitle,c.aboutLead,"EST. 2022")}<p class="label home-note">${c.numbers}</p>${stats()}<div class="btn-row home-actions"><a class="btn btn-ghost" href="#about">${L().nav.about} ${ARROW}</a></div></div></section>`;}
@@ -1128,9 +1170,9 @@ const V4P={uk:{title:"Роботизовані<br>платформи",lead:"Ві
  scout:["Модульний","Компактна платформа для невеликих вантажів та амуніції"],atlas:["Колісний","Універсальна легка платформа для логістики"],lifeline:["Евакуаційний","Спеціалізований комплекс для евакуації постраждалих"],titan:["Вантажний","Важка платформа для великогабаритних вантажів"],phoenix:["Рятувальний","Колісний комплекс для аварійно-рятувальних робіт та операцій"]},
  en:{title:"Robotic<br>platforms",lead:"From cargo transport to casualty evacuation and rescue operations. Every platform is designed around its specific tasks and operating conditions.",all:"View all vehicles",certs:"ISO, AQAP and NATO certifications",
  scout:["Modular","Compact platform for light cargo and ammunition"],atlas:["Wheeled","Versatile light platform for logistics"],lifeline:["Evacuation","Dedicated system for casualty evacuation"],titan:["Cargo","Heavy platform for oversized cargo"],phoenix:["Rescue","Wheeled system for emergency and rescue operations"]}};
-const V4CROP={scout:"height:106.52%;left:-29.38%;top:-6.56%;width:159.16%",atlas:"height:99.94%;left:-31.88%;top:38px;width:163.76%",lifeline:"height:99.92%;left:-44.78%;top:0;width:179.48%",titan:"height:99.91%;left:-41.7%;top:0;width:183.41%",phoenix:"height:99.92%;left:-27.61%;top:0;width:172.23%"};
+const V4CROP={scout:"--cx:.505;--cy:.477;--k:1.229",atlas:"--cx:.498;--cy:.375;--k:1.184",lifeline:"--cx:.503;--cy:.407;--k:1.032",titan:"--cx:.490;--cy:.431;--k:1.057",phoenix:"--cx:.517;--cy:.438;--k:1.077"};
 function homePlatforms(){const t=V4P[lang];return `<section class="v4-prod" id="lineup"><div class="v4-prod-head"><div><h2 class="v4-h2 v4-caps rv">${t.title}</h2><p class="v4-lead rv">${t.lead}</p></div><img class="v4-certs rv" src="media/home/certs.png" width="378" height="54" alt="${t.certs}" loading="lazy"></div>
- <div class="v4-cards">${P.map(p=>{const d=t[p.id];return `<a class="v4-pcard rv" href="#product-${p.id}"><img src="media/home/p-${p.id}.jpg" alt="" loading="lazy" style="${V4CROP[p.id]}"><span class="v4-tag">${d[0]}</span><span class="v4-pmeta"><span class="v4-pname">${p.name.charAt(0)+p.name.slice(1).toLowerCase()}</span><span class="v4-prow"><span class="v4-pds">${d[1]}</span><span class="fbtn fbtn-p corners v4-pbtn" aria-hidden="true">${L().more}</span></span></span></a>`;}).join("")}</div>
+ <div class="v4-cards">${P.map(p=>{const d=t[p.id];return `<a class="v4-pcard rv" href="#product-${p.id}"><img src="media/home/p-${p.id}.jpg" alt="" loading="lazy" style="${V4CROP[p.id]}"><span class="v4-tag">${d[0]}</span><span class="v4-pmeta"><span class="v4-pname">${p.name.charAt(0)+p.name.slice(1).toLowerCase()}</span><span class="v4-prow"><span class="v4-pds">${d[1]}</span><span class="fbtn fbtn-d corners v4-pbtn" aria-hidden="true">${L().more} ${FARROW}</span></span></span></a>`;}).join("")}</div>
  <div class="v4-prod-foot"><a class="fbtn fbtn-p corners" href="#products">${t.all} ${FARROW}</a></div></section>`;}
 function homeOverview(){const uk=lang==="uk";return `<section class="home-overview v4-ov" id="home-overview"><div class="v4-ov-head"><h2 class="v4-h2 rv">${uk?"Зміна задач.<br>Зміна місцевості.<br>Одна <span class=\"cutbox\">екосистема</span>":"Changing tasks.<br>Changing terrain.<br>One <span class=\"cutbox\">ecosystem</span>"}</h2><p class="v4-lead rv">${uk?"Технічне рішення під кожне завдання: від логістики на передовій до евакуації поранених і рятувальних місій.":"A technical answer to every task: from front-line logistics to casualty evacuation and rescue missions."}</p></div><div class="tabs" role="tablist">${P.map((p,i)=>`<button role="tab" type="button" aria-selected="${i===0}" data-p="${p.id}">${p.name.charAt(0)+p.name.slice(1).toLowerCase()}</button>`).join("")}</div><div class="explorer" id="explorer" data-v4="1"></div></section>`;}
 
@@ -1249,7 +1291,7 @@ function bindForm(){const f=$("#cform");if(!f)return;f.addEventListener("submit"
  if(ok){$("#f-ok").hidden=false;$("#f-ok").scrollIntoView({block:"nearest",behavior:"smooth"});}});}
 /* ---------------- Company in numbers: blueprint background ----------------
    Abstract engineering drawing on a canvas: dot grid with crosshairs, measuring scales,
-   a meshing gear train and a track sprocket with dimension lines. It turns slowly on its own,
+   and two degree dials (upper left and lower right). It turns slowly on its own,
    follows the scroll, and gets a short push on every step change. */
 const BP={p:0,step:0};
 /* Soft value change: the outgoing value fades and drifts up while the incoming one rises in,
@@ -1272,20 +1314,8 @@ function blueprint(cv){if(!cv)return;const ctx=cv.getContext("2d");let w=0,h=0,d
   bctx.fillStyle=ink(.22);bctx.font=`9px ${MONO}`;for(let x=g*5,i=1;x<w;x+=g*5,i++)bctx.fillText(String(i*50).padStart(3,"0"),x+3,11);for(let y=g*5,i=1;y<h;y+=g*5,i++)bctx.fillText(String(i*50).padStart(3,"0"),3,y-3);}
  function size(){dpr=Math.min(2,window.devicePixelRatio||1);hl=1/dpr;const r=cv.getBoundingClientRect();w=r.width;h=r.height;
   for(const c of [cv,bg]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);paintGrid();}
- /* precise spur gear outline: root arc, flank, tip arc, flank */
- function gear(cx,cy,r,n,a,col,opt={}){const m=2*r/n,ra=r+m,rr=r-1.25*m,T=Math.PI*2/n;ctx.beginPath();
-  for(let i=0;i<n;i++){const t=a+i*T;ctx.arc(cx,cy,rr,t,t+T*.28);ctx.lineTo(cx+Math.cos(t+T*.4)*ra,cy+Math.sin(t+T*.4)*ra);ctx.arc(cx,cy,ra,t+T*.4,t+T*.6);ctx.lineTo(cx+Math.cos(t+T*.72)*rr,cy+Math.sin(t+T*.72)*rr);ctx.arc(cx,cy,rr,t+T*.72,t+T);}
-  ctx.closePath();ctx.strokeStyle=col;ctx.lineWidth=opt.lw||hl*1.5;ctx.stroke();ctx.lineWidth=hl;
-  ctx.setLineDash([1.5,4]);ctx.strokeStyle=ink(.18);ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);  /* pitch circle */
-  ctx.strokeStyle=col;ctx.beginPath();ctx.arc(cx,cy,rr*.78,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,r*.22,0,Math.PI*2);ctx.stroke();
-  const hb=r*.11;ctx.beginPath();ctx.arc(cx,cy,hb,a+.25,a+Math.PI*2-.25);ctx.lineTo(cx+Math.cos(a)*hb*1.35,cy+Math.sin(a)*hb*1.35);ctx.closePath();ctx.stroke(); /* bore + keyway */
-  const k=opt.holes||6;for(let j=0;j<k;j++){const t=a+j*Math.PI*2/k+Math.PI/k,rh=(rr*.78+r*.22)/2;ctx.beginPath();ctx.arc(cx+Math.cos(t)*rh,cy+Math.sin(t)*rh,(rr*.78-r*.22)*.3,0,Math.PI*2);ctx.stroke();}}
  function cross(x,y,sz,col,lab){ctx.strokeStyle=col;ctx.lineWidth=hl;ctx.beginPath();ctx.moveTo(x-sz,y);ctx.lineTo(x+sz,y);ctx.moveTo(x,y-sz);ctx.lineTo(x,y+sz);ctx.stroke();
   if(lab){ctx.fillStyle=ink(.5);ctx.font=`9px ${MONO}`;ctx.fillText(lab,x+sz*.6,y-sz*.6);}}
- function dim(x1,y1,x2,y2,label,off){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy*off,ny=ux*off;ctx.strokeStyle=ink(.3);ctx.lineWidth=hl;ctx.beginPath();
-  ctx.moveTo(x1+nx*.15,y1+ny*.15);ctx.lineTo(x1+nx*1.12,y1+ny*1.12);ctx.moveTo(x2+nx*.15,y2+ny*.15);ctx.lineTo(x2+nx*1.12,y2+ny*1.12);ctx.moveTo(x1+nx,y1+ny);ctx.lineTo(x2+nx,y2+ny);ctx.stroke();
-  const tick=(px,py)=>{ctx.beginPath();ctx.moveTo(px-ux*4+uy*4,py-uy*4-ux*4);ctx.lineTo(px+ux*4-uy*4,py+uy*4+ux*4);ctx.stroke();};tick(x1+nx,y1+ny);tick(x2+nx,y2+ny);
-  ctx.save();ctx.translate((x1+x2)/2+nx,(y1+y2)/2+ny);let rot=Math.atan2(dy,dx);if(rot>Math.PI/2||rot<-Math.PI/2)rot+=Math.PI;ctx.rotate(rot);ctx.fillStyle=ink(.55);ctx.font=`9px ${MONO}`;ctx.textAlign="center";ctx.fillText(label,0,-4);ctx.restore();ctx.textAlign="left";}
  function dial(cx,cy,R,a){ctx.lineWidth=hl;ctx.strokeStyle=ink(.22);ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,R*.72,0,Math.PI*2);ctx.stroke();
   ctx.beginPath();for(let d=0;d<360;d+=2){const t=a+d*Math.PI/180,L=d%30===0?R*.09:d%10===0?R*.055:R*.025;ctx.moveTo(cx+Math.cos(t)*R,cy+Math.sin(t)*R);ctx.lineTo(cx+Math.cos(t)*(R-L),cy+Math.sin(t)*(R-L));}ctx.strokeStyle=ink(.32);ctx.stroke();
   ctx.fillStyle=ink(.42);ctx.font=`8px ${MONO}`;ctx.textAlign="center";for(let d=0;d<360;d+=30){const t=a+d*Math.PI/180;ctx.fillText(String(d).padStart(3,"0"),cx+Math.cos(t)*(R-R*.17),cy+Math.sin(t)*(R-R*.17)+3);}ctx.textAlign="left";
@@ -1296,16 +1326,8 @@ function blueprint(cv){if(!cv)return;const ctx=cv.getContext("2d");let w=0,h=0,d
  function draw(now){raf=0;const dt=Math.min(50,now-last);last=now;
   const target=BP.p*Math.PI*1.6+BP.step*Math.PI/3+(motion?now*.00004:0);ang=ease(ang,target,.06,dt);par=ease(par,BP.p,.08,dt);
   ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(0,-par*h*.04);ctx.drawImage(bg,0,0,w,h*1.06);ctx.restore();   /* back layer, slow parallax */
-  const s=Math.min(w,h);ctx.save();ctx.translate(0,-par*h*.1);                                                     /* mid layer */
-  const rA=s*.34,nA=48,cxA=w*.93,cyA=h*.96,rB=rA*.5,nB=24,thB=-2.35,cxB=cxA+Math.cos(thB)*(rA+rB),cyB=cyA+Math.sin(thB)*(rA+rB),rC=rB*.5,nC=12,thC=-1.55,cxC=cxB+Math.cos(thC)*(rB+rC),cyC=cyB+Math.sin(thC)*(rB+rC);
-  const aA=ang*.35,aB=-aA*nA/nB+Math.PI/nB+thB*(1+nA/nB),aC=-aB*nB/nC+Math.PI/nC+thC*(1+nB/nC);
-  gear(cxA,cyA,rA,nA,aA,ink(.26),{holes:8});gear(cxB,cyB,rB,nB,aB,ink(.34));gear(cxC,cyC,rC,nC,aC,red(.6),{holes:4,lw:hl*1.5});
-  cross(cxA,cyA,10,ink(.35),"A");cross(cxB,cyB,8,ink(.35),"B");cross(cxC,cyC,6,red(.6),"C");
-  ctx.setLineDash([6,4,1,4]);ctx.strokeStyle=ink(.16);ctx.lineWidth=hl;ctx.beginPath();ctx.moveTo(cxA,cyA);ctx.lineTo(cxB,cyB);ctx.lineTo(cxC,cyC);ctx.stroke();ctx.setLineDash([]);  /* centre line */
-  dim(cxA,cyA,cxB,cyB,`a = ${(rA+rB).toFixed(1)}`,-26);dim(cxB-rB,cyB+rB+18,cxB+rB,cyB+rB+18,`Ø ${(rB*2).toFixed(1)}  z=${nB}`,0);
-  ctx.fillStyle=ink(.45);ctx.font=`9px ${MONO}`;ctx.fillText(`z=${nC}  m=${(2*rC/nC).toFixed(2)}`,cxC+rC+14,cyC-rC*.6);ctx.strokeStyle=red(.45);ctx.lineWidth=hl;ctx.beginPath();ctx.moveTo(cxC+rC*.8,cyC-rC*.5);ctx.lineTo(cxC+rC+10,cyC-rC*.9);ctx.stroke();
-  ctx.restore();
-  ctx.save();ctx.translate(0,-par*h*.06);dial(w*.16,h*.36,s*.2,-ang*.5);ctx.restore();                             /* dial layer */
+  const s=Math.min(w,h);
+  ctx.save();ctx.translate(0,-par*h*.06);dial(w*.16,h*.36,s*.2,-ang*.5);dial(w*.84,h*(w<h?.76:.64),s*.2,ang*.5);ctx.restore();   /* dial layer: the lower-right dial replaced the gear train (Dasha, 2026-12-29) */
   /* front layer: readouts */
   const deg=((ang*180/Math.PI)%360+360)%360;ctx.fillStyle=ink(.5);ctx.font=`10px ${MONO}`;
   ctx.fillText(`X ${(412.5+BP.p*188).toFixed(2).padStart(7,"0")}   Y ${(128+BP.p*64).toFixed(2).padStart(7,"0")}   θ ${deg.toFixed(1).padStart(5,"0")}°`,w*.06,h*.93);
